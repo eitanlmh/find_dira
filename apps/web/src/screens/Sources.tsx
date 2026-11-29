@@ -49,6 +49,63 @@ function Channels({ source, onSaved }: { source: SourceInfo; onSaved: (s: Source
   );
 }
 
+function DoritConnect({ source, onChanged }: { source: SourceInfo; onChanged: (s: SourceInfo) => void }) {
+  const { t, lang, toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const cfg = (source.config ?? {}) as { connected?: boolean; connectedAt?: string; renewUrl?: string };
+  const connect = async () => {
+    setBusy(true);
+    try {
+      const res = await api.connectDorit();
+      if (res.authorizeUrl) {
+        toast(t('dorit.connecting'));
+        window.location.assign(res.authorizeUrl);
+        return;
+      }
+      toast(t('dorit.connectedToast'));
+    } catch {
+      toast(t('error.generic'), 'error');
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="channels" data-testid="dorit-connect">
+      {cfg.connected ? (
+        <div className="inline-form dorit-row">
+          <span className="dorit-ok">
+            ✓ {t('dorit.connected')}
+            {cfg.connectedAt && <span className="muted small"> · {t('dorit.connectedSince', { v: relativeTime(cfg.connectedAt, lang) })}</span>}
+          </span>
+          <button
+            className="btn btn-ghost small-btn"
+            onClick={async () => {
+              try {
+                onChanged(await api.disconnectDorit());
+              } catch {
+                toast(t('error.generic'), 'error');
+              }
+            }}
+          >
+            {t('dorit.disconnect')}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="muted small">{t('dorit.help')}</div>
+          <button className="btn btn-primary" disabled={busy} onClick={connect}>
+            {t('dorit.connect')}
+          </button>
+        </>
+      )}
+      {cfg.renewUrl && (
+        <a className="pill-link" href={cfg.renewUrl} target="_blank" rel="noreferrer">
+          {t('dorit.renew')} <ExternalLink size={14} />
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function Sources() {
   const { t, lang, toast } = useApp();
   const [sources, setSources] = useState<SourceInfo[] | null>(null);
@@ -63,6 +120,16 @@ export function Sources() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Coming back from Dorit's approval page: /sources?dorit=connected|error&reason=…
+  useEffect(() => {
+    const p = new URLSearchParams(location.search);
+    const status = p.get('dorit');
+    if (!status) return;
+    if (status === 'connected') toast(t('dorit.connectedToast'));
+    else toast(t('dorit.errorToast', { v: p.get('reason') ?? '' }), 'error');
+    history.replaceState(null, '', '/sources');
+  }, [t, toast]);
 
   // Poll while something is running.
   useEffect(() => {
@@ -122,6 +189,7 @@ export function Sources() {
               </div>
             )}
             {s.id === 'telegram' && <Channels source={s} onSaved={replace} />}
+            {s.id === 'dorit' && <DoritConnect source={s} onChanged={replace} />}
             <button
               className="btn btn-ghost small-btn"
               disabled={!s.enabled || s.health === 'running'}

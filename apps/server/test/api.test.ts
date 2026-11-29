@@ -8,7 +8,7 @@ import { ensureSourceState } from '../src/db/sources';
 import { seedDemo } from '../src/demo/seed';
 import type { Http } from '../src/http/client';
 import { Crawler } from '../src/pipeline/crawler';
-import { createAdapterMap } from '../src/sources';
+import { allAdapters, createAdapterMap } from '../src/sources';
 
 const fakeHttp: Http = {
   request: async () => {
@@ -29,7 +29,7 @@ let cfg: Config;
 async function setup(overrides: Partial<Config> = {}) {
   db = openDb(':memory:');
   cfg = loadConfig({ webDist: '/nonexistent', ...overrides });
-  const adapters = createAdapterMap();
+  const adapters = createAdapterMap(allAdapters(cfg));
   for (const a of adapters.values()) ensureSourceState(db, a.id, true, a.defaultConfig ?? {});
   seedDemo(db, 90);
   const crawler = new Crawler(db, fakeHttp, cfg, adapters);
@@ -188,7 +188,7 @@ describe('API', () => {
     const { token } = await session();
     const c = api(token);
     const sources = (await c.get('/api/sources')).json() as Array<{ id: string; experimental: boolean }>;
-    expect(sources.map((s) => s.id)).toEqual(['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram']);
+    expect(sources.map((s) => s.id)).toEqual(['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram', 'dorit']);
     expect(sources.find((s) => s.id === 'madlan')?.experimental).toBe(true);
     const tg = (await c.patch('/api/sources/telegram', { config: { channels: ['dirot_tlv:tel-aviv'] } })).json();
     expect(tg.config).toEqual({ channels: ['dirot_tlv:tel-aviv'] });

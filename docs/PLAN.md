@@ -93,6 +93,15 @@ Dedup merged the same apartment found on OnMap and Yad2, plus several Yad2 re-po
 - Agencies reuse template text, so text- and location-based merges now require that no known field contradicts (street, number, floor, neighborhood, size).
 - Price-per-m² comparisons now skip houses, rooms in shared flats, and listings over 55 m² per room (yards), and ignore "deals" more than 45% below the area median.
 
+### Dorit (added after v1)
+
+Dorit (dorit.bot) aggregates Facebook groups & Marketplace, Madlan, Yad2 and Komo: exactly the sources FindDira can't crawl. It has no API, but its MCP server (`https://mcp.dorit.bot/mcp`) follows the MCP authorization spec: protected-resource and authorization-server metadata, dynamic client registration, S256 PKCE, refresh tokens, public clients, scope `read`. FindDira is an MCP client of it:
+- **Connect:** the user clicks Connect Dorit and is sent to Dorit's page. There they enter their WhatsApp number and approve in WhatsApp; Dorit redirects back to `/api/dorit/callback`, and the server stores the tokens.
+- **Sync:** each run calls `search_listings` per city (newest first, with everyone's price/room bounds), then `get_listing` for new listings (photos, features, entry month), capped at 25 per run.
+- **Errors:** `access_required` → *blocked* with the renew link; `rate_limited` → backoff; an expired sign-in → *off* with "reconnect".
+
+Verified live: the metadata, dynamic registration (201), and that the approval page names FindDira and the localhost redirect. Verified with a local mock built on the MCP SDK: the full sign-in → sync → refresh → lapsed-subscription → disconnect loop. Not verified: Dorit's real result shape, because the account's trial had ended.
+
 ## 6. Later (not in v1)
 
 - Push alerts for high-scoring new listings (Telegram bot or Web Push).

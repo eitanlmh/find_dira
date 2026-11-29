@@ -100,6 +100,8 @@ export const api = {
   runSource: (id: string) => request<SourceInfo>('POST', `/api/sources/${id}/run`),
   updateSource: (id: string, patch: { enabled?: boolean; config?: { channels?: string[] } }) =>
     request<SourceInfo>('PATCH', `/api/sources/${id}`, patch),
+  connectDorit: () => request<{ authorizeUrl?: string; connected?: boolean }>('POST', '/api/sources/dorit/connect'),
+  disconnectDorit: () => request<SourceInfo>('POST', '/api/sources/dorit/disconnect'),
   importListing: (text: string, url?: string) =>
     request<{ card: DeckCard; duplicate: boolean }>('POST', '/api/import', { text, url: url || undefined }),
 };

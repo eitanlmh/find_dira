@@ -1,6 +1,6 @@
 # FindDira · פיינד דירה
 
-**Every Israeli apartment listing in one swipe deck.** FindDira collects rentals and sales from Yad2, OnMap, Komo, Telegram channels and more. It merges the same apartment posted on several sites into one card and lets you swipe: right to like, left to pass, up to super-like. It learns what you like from your swipes. If you're hunting with a partner or roommates, everyone swipes on their own phone, and when you all like the same place it's a match.
+**Every Israeli apartment listing in one swipe deck.** FindDira collects rentals and sales from Yad2, OnMap, Komo, Telegram channels and, through your [Dorit](https://dorit.bot) account, Facebook groups, Marketplace and Madlan. It merges the same apartment posted on several sites into one card and lets you swipe: right to like, left to pass, up to super-like. It learns what you like from your swipes. If you're hunting with a partner or roommates, everyone swipes on their own phone, and when you all like the same place it's a match.
 
 ![FindDira: swiping, listing details, and a match](docs/screenshots/overview.jpg)
 
@@ -25,7 +25,8 @@ Checked live on 2026-11-29 from a cloud server:
 | **OnMap** | Public JSON API | ✅ works | Whole city per request; details (description, amenities, entry date) for new listings. Links open OnMap's city search page (the per-listing URL format couldn't be verified). |
 | **Komo** | HTML pages | ✅ works | Anonymous visitors only get the newest 20 per city (later pages require login), which is fine for a crawler running every 30 min. |
 | **Telegram** | Public channel previews (`t.me/s/<channel>`) | ✅ works | You add the channels on the Sources page (`name` or `name:city-id`). Only posts that look like offers are kept; "looking for an apartment" posts are skipped. |
-| **Facebook groups / Marketplace, WhatsApp** | Share or paste into *Add a listing* | ✅ | Facebook forbids scraping and has no API, so you bring the posts in yourself (share target, paste, or the bookmarklet). |
+| **Dorit** (Facebook groups & Marketplace, Madlan, Yad2, Komo) | Dorit's public MCP server (`https://mcp.dorit.bot/mcp`) with your own Dorit account | ✅ built, sign-in verified up to WhatsApp approval | Needs a Dorit subscription. Click **Connect Dorit** on the Sources page, enter your WhatsApp number on Dorit's page and approve in WhatsApp. FindDira then syncs the newest listings for your cities every run (up to 2 pages of 25 per city) and fetches photos for new ones. See below. |
+| **Facebook groups / Marketplace, WhatsApp** | Share or paste into *Add a listing* | ✅ | Facebook forbids scraping and has no API, so you bring the posts in yourself (share target, paste, or the bookmarklet), or get them through Dorit. |
 | **Madlan** | Search-page state | ⚠️ experimental | Cloudflare blocked the cloud server, so it's unverified. May work from a home connection. |
 | **Homeless** | Results table | ⚠️ experimental | Cloudflare challenge from the cloud server; unverified. |
 
@@ -56,6 +57,18 @@ cp .env.example .env      # optional: APP_PASSWORD, TELEGRAM_CHANNELS, …
 docker compose up -d      # http://localhost:8787, data persisted in ./data
 ```
 
+### Connecting Dorit
+
+[Dorit](https://dorit.bot) aggregates Facebook groups, Facebook Marketplace, Yad2, Madlan, Komo and owners' own posts. It has no API key: apps connect to its MCP server and you approve them on WhatsApp.
+
+1. Make sure your Dorit subscription is active.
+2. Open FindDira **from a browser on the machine that runs it** (`http://localhost:8787`). Dorit sends you back to this address after approval. If you use FindDira through an HTTPS domain or tunnel, set `PUBLIC_URL` to that address instead.
+3. **Settings → Listing sources → Dorit → Connect your Dorit account**, enter your WhatsApp number on Dorit's page, and tap approve in the WhatsApp message.
+
+The tokens stay on your FindDira server (they're never sent to the browser) and are refreshed automatically. If your subscription lapses, the Sources page shows Dorit as blocked with a renew link, and syncing resumes once you renew. **Disconnect** removes the tokens.
+
+Only Dorit's tool *inputs* are documented, so the listing parser reads its results tolerantly. If a field is missing after you connect, the raw results are easy to inspect: `npm run crawl -- --source dorit --city tel-aviv`.
+
 ### On your phone
 
 1. Open `http://<your-computer's-LAN-IP>:8787` on your phone (same Wi-Fi), then **Add to Home Screen**.
@@ -78,6 +91,8 @@ Everything is an environment variable (see [`.env.example`](.env.example)):
 | `MAX_DETAILS_PER_RUN` | `60` | Detail pages per source per run (new listings only) |
 | `YAD2_DELAY_MS` | `10000` | Gap between Yad2 requests. Keep it slow |
 | `SEED_DEMO` | unset | `1` adds 90 synthetic listings |
+| `PUBLIC_URL` | unset | Public address of this instance, used for the Dorit sign-in redirect (default: the address your browser used) |
+| `DORIT_MCP_URL` | `https://mcp.dorit.bot/mcp` | Dorit's MCP server |
 
 The cities crawled are the union of every user's filters. Sources that cap their results (Yad2) also get the loosest price and room bounds across everyone's filters.
 
@@ -119,6 +134,7 @@ About 15% of slots are exploration picks, so the deck doesn't collapse into a bu
 - Yad2's feed is capped at ~200 listings per query. Narrow filters (price, rooms) make those 200 the relevant ones.
 - Madlan and Homeless adapters are written against their public pages but couldn't be verified from the cloud (Cloudflare). Check their status on the **Sources** page.
 - OnMap links go to the city's search page, not the exact listing.
-- Facebook groups aren't crawled; use share/paste instead.
+- Facebook groups aren't crawled directly; connect Dorit or use share/paste instead.
+- The Dorit connection was verified up to the WhatsApp approval step, and end to end against a local mock, but not with a live subscription.
 
 Design notes and roadmap: [docs/PLAN.md](docs/PLAN.md).

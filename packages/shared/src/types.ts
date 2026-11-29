@@ -1,6 +1,6 @@
 export type DealType = 'rent' | 'sale';
 
-export const SOURCE_IDS = ['yad2', 'madlan', 'onmap', 'komo', 'homeless', 'telegram', 'manual', 'demo'] as const;
+export const SOURCE_IDS = ['yad2', 'madlan', 'onmap', 'komo', 'homeless', 'telegram', 'dorit', 'manual', 'demo'] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export const PROPERTY_TYPES = [

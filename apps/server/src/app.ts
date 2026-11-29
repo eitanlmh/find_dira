@@ -1,15 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import fastifyStatic from '@fastify/static';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import { DORIT_CALLBACK_PATH } from './api/dorit';
 import { registerRoutes, type ApiDeps } from './api/routes';
 import { touchUser, userByToken } from './db/users';
 import { demoImage } from './demo/demo-image';
 
-const PUBLIC_API = new Set(['/api/health', '/api/config', '/api/session']);
+/** Reachable without a session: health/config, sign-in, and the browser redirect back from Dorit. */
+const PUBLIC_API = new Set(['/api/health', '/api/config', '/api/session', DORIT_CALLBACK_PATH]);
 
 export async function buildApp(deps: ApiDeps & { logger?: FastifyServerOptions['logger'] }): Promise<FastifyInstance> {
-  const app = Fastify({ logger: deps.logger ?? false, disableRequestLogging: true, trustProxy: true, bodyLimit: 512 * 1024 });
+  const app = Fastify({
+    logger: deps.logger ?? false,
+    logController: new LogController({ disableRequestLogging: true }),
+    trustProxy: true,
+    bodyLimit: 512 * 1024,
+  });
   app.decorateRequest('user', null);
 
   const lastTouch = new Map<string, number>();

@@ -47,6 +47,10 @@ export interface Config {
   staleAfterDays: number;
   enabledSources: SourceId[];
   telegramChannels: string[];
+  /** Dorit's MCP server (OAuth, the user signs in with their Dorit account). */
+  doritMcpUrl: string;
+  /** Public base URL of this instance, used for OAuth redirects (default: the address the browser used). */
+  publicUrl?: string;
   seedDemo: boolean;
   logLevel: string;
 }
@@ -71,8 +75,10 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     maxPagesPerRun: num('MAX_PAGES_PER_RUN', 5),
     maxDetailsPerRun: num('MAX_DETAILS_PER_RUN', 60),
     staleAfterDays: num('STALE_AFTER_DAYS', 30),
-    enabledSources: list('SOURCES', ['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram']) as SourceId[],
+    enabledSources: list('SOURCES', ['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram', 'dorit']) as SourceId[],
     telegramChannels: list('TELEGRAM_CHANNELS', []),
+    doritMcpUrl: process.env.DORIT_MCP_URL ?? 'https://mcp.dorit.bot/mcp',
+    publicUrl: process.env.PUBLIC_URL?.replace(/\/+$/, '') || undefined,
     seedDemo: bool('SEED_DEMO', false),
     logLevel: process.env.LOG_LEVEL ?? 'info',
   };

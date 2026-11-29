@@ -42,4 +42,8 @@ export interface SourceAdapter {
   defaultConfig?: Record<string, unknown>;
   /** Return a reason when the source can't run with the current config (e.g. no Telegram channels). */
   configProblem?(config: Record<string, unknown>): string | undefined;
+  /** Lower the per-run details budget for this source (e.g. a paid API). */
+  maxDetailsPerRun?: number;
+  /** Release per-run resources (connections) when a run ends. */
+  endRun?(ctx: AdapterContext): Promise<void>;
 }

@@ -1418,6 +1418,16 @@ select:focus {
   transform: translateX(20px);
 }
 
+.dorit-row {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dorit-ok {
+  font-weight: 650;
+  color: var(--like);
+}
+
 /* ---------- add listing ---------- */
 
 .preview-row {

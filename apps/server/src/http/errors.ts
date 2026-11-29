@@ -28,6 +28,14 @@ export class HttpStatusError extends Error {
   }
 }
 
+/** The source can't run until the user does something (connect an account, add channels…). */
+export class SourceConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SourceConfigError';
+  }
+}
+
 /** The page/JSON did not have the shape we expected (site changed?). */
 export class ParseError extends Error {
   constructor(message: string) {

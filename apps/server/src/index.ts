@@ -6,11 +6,11 @@ import { seedDemo } from './demo/seed';
 import { HttpClient } from './http/client';
 import { Crawler } from './pipeline/crawler';
 import { Scheduler } from './pipeline/scheduler';
-import { createAdapterMap } from './sources';
+import { allAdapters, createAdapterMap } from './sources';
 
 const cfg = loadConfig();
 const db = openDb(cfg.dbPath);
-const adapters = createAdapterMap();
+const adapters = createAdapterMap(allAdapters(cfg));
 
 for (const adapter of adapters.values()) {
   ensureSourceState(db, adapter.id, cfg.enabledSources.includes(adapter.id), adapter.defaultConfig ?? {});

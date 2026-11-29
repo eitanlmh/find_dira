@@ -37,6 +37,8 @@ import type { Crawler } from '../pipeline/crawler';
 import { ingestListing } from '../pipeline/ingest';
 import type { Scheduler } from '../pipeline/scheduler';
 import { buildDeck, cardForGroup } from '../ranking/deck';
+import { isConnected, type DoritAuthState } from '../sources/dorit/auth';
+import { registerDoritRoutes } from './dorit';
 import {
   householdCreateSchema,
   householdJoinSchema,
@@ -241,9 +243,20 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
       lastFound: state?.lastFound,
       lastNew: state?.lastNew,
       activeListings: countActive(db, id),
-      config: id === 'telegram' ? { channels: config.channels ?? [] } : undefined,
+      config:
+        id === 'telegram'
+          ? { channels: config.channels ?? [] }
+          : id === 'dorit'
+            ? {
+                connected: isConnected(config.auth as DoritAuthState | undefined),
+                connectedAt: (config.auth as DoritAuthState | undefined)?.connectedAt,
+                renewUrl: config.renewUrl,
+              }
+            : undefined,
     };
   };
+
+  registerDoritRoutes(app, deps, () => sourceInfo('dorit'));
 
   app.get('/api/sources', async () =>
     [...crawler.adapters.keys()].map((id) => sourceInfo(id)).filter((s): s is SourceInfo => !!s),

@@ -12,7 +12,7 @@ import { openDb } from '../db/database';
 import { ensureSourceState, getSourceState, updateSourceState } from '../db/sources';
 import { HttpClient } from '../http/client';
 import { Crawler } from '../pipeline/crawler';
-import { createAdapterMap } from '../sources';
+import { allAdapters, createAdapterMap } from '../sources';
 import type { CrawlTarget } from '../sources/types';
 
 const { values } = parseArgs({
@@ -33,7 +33,7 @@ const cfg = loadConfig({
   ...(values.details ? { maxDetailsPerRun: Number(values.details) } : {}),
 });
 const db = openDb(cfg.dbPath);
-const adapters = createAdapterMap();
+const adapters = createAdapterMap(allAdapters(cfg));
 const http = new HttpClient({
   userAgent: cfg.userAgent,
   minDelayMs: cfg.requestDelayMs,

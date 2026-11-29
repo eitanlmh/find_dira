@@ -4,7 +4,7 @@ import { parseJson, type Db } from '../db/database';
 import { deactivateStale, getListing, knownSourceIds, markDetailsFetched, setActive } from '../db/listings';
 import { finishRun, getSourceState, startRun, updateSourceState } from '../db/sources';
 import type { Http } from '../http/client';
-import { BlockedError, ParseError, RobotsDisallowedError } from '../http/errors';
+import { BlockedError, ParseError, RobotsDisallowedError, SourceConfigError } from '../http/errors';
 import type { AdapterContext, CrawlTarget, SourceAdapter } from '../sources/types';
 import { ingestListing } from './ingest';
 
@@ -107,9 +107,11 @@ export class Crawler {
       signal: opts.signal,
     };
     const detailsQueue: string[] = [];
+    const detailsBudget = Math.min(this.cfg.maxDetailsPerRun, adapter.maxDetailsPerRun ?? Number.POSITIVE_INFINITY);
     const errors: string[] = [];
     let okTargets = 0;
     let blocked: BlockedError | undefined;
+    let needsUser: SourceConfigError | undefined;
 
     try {
       const targets: Array<CrawlTarget | undefined> =
@@ -123,12 +125,16 @@ export class Crawler {
             const r = ingestListing(this.db, listing);
             if (r.status === 'new') summary.inserted++;
             else if (r.status === 'updated') summary.updated++;
-            if (r.needsDetails && adapter.details && detailsQueue.length < this.cfg.maxDetailsPerRun) detailsQueue.push(r.id);
+            if (r.needsDetails && adapter.details && detailsQueue.length < detailsBudget) detailsQueue.push(r.id);
           }
           okTargets++;
         } catch (err) {
           if (err instanceof BlockedError) {
             blocked = err;
+            break;
+          }
+          if (err instanceof SourceConfigError) {
+            needsUser = err;
             break;
           }
           const where = target ? `${target.city.he}/${target.dealType}` : 'feed';
@@ -137,7 +143,7 @@ export class Crawler {
         }
       }
 
-      if (!blocked && adapter.details) {
+      if (!blocked && !needsUser && adapter.details) {
         for (const id of detailsQueue) {
           if (opts.signal?.aborted) break;
           const listing = getListing(this.db, id);
@@ -153,6 +159,10 @@ export class Crawler {
               blocked = err;
               break;
             }
+            if (err instanceof SourceConfigError) {
+              needsUser = err;
+              break;
+            }
             this.log(`[${source}] details ${id} failed: ${describeError(err)}`);
           }
         }
@@ -161,7 +171,16 @@ export class Crawler {
       const staleCutoff = new Date(Date.now() - this.cfg.staleAfterDays * 86_400_000).toISOString();
       deactivateStale(this.db, source, staleCutoff);
     } finally {
+      await adapter.endRun?.(ctx).catch(() => undefined);
       this.running.delete(source);
+    }
+
+    if (needsUser) {
+      const at = new Date().toISOString();
+      finishRun(this.db, runId, { ...summary, status: 'disabled', message: needsUser.message, at });
+      updateSourceState(this.db, source, { health: 'disabled', message: needsUser.message, lastRunAt: at });
+      this.log(`[${source}] needs attention: ${needsUser.message}`);
+      return { ...summary, status: 'disabled', message: needsUser.message };
     }
 
     if (blocked) {
