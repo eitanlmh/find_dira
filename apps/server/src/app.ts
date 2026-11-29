@@ -9,7 +9,7 @@ import { demoImage } from './demo/demo-image';
 const PUBLIC_API = new Set(['/api/health', '/api/config', '/api/session']);
 
 export async function buildApp(deps: ApiDeps & { logger?: FastifyServerOptions['logger'] }): Promise<FastifyInstance> {
-  const app = Fastify({ logger: deps.logger ?? false, trustProxy: true, bodyLimit: 512 * 1024 });
+  const app = Fastify({ logger: deps.logger ?? false, disableRequestLogging: true, trustProxy: true, bodyLimit: 512 * 1024 });
   app.decorateRequest('user', null);
 
   const lastTouch = new Map<string, number>();

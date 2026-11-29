@@ -125,9 +125,13 @@ describe('API', () => {
       await c.post('/api/swipes', { groupId: card.groupId, action: card.listing.amenities.balcony ? 'like' : 'pass' });
     }
     const deck = (await c.get('/api/deck?limit=8')).json() as { cards: DeckCard[] };
-    const withBalcony = deck.cards.filter((x) => x.listing.amenities.balcony).length;
-    expect(withBalcony).toBeGreaterThanOrEqual(5);
-    expect(deck.cards.some((x) => x.reasons.some((r) => r.key === 'tasteAmenity' && r.value === 'balcony'))).toBe(true);
+    // Slot 0 is never used for exploration, so the best match must lead.
+    expect(deck.cards[0]?.listing.amenities.balcony).toBe(true);
+    expect(deck.cards[0]?.reasons.some((r) => r.key === 'tasteAmenity' && r.value === 'balcony')).toBe(true);
+    expect(deck.cards.filter((x) => x.listing.amenities.balcony).length).toBeGreaterThanOrEqual(4);
+    // Same state → same order (exploration is seeded, refreshing doesn't reshuffle).
+    const again = (await c.get('/api/deck?limit=8')).json() as { cards: DeckCard[] };
+    expect(again.cards.map((x) => x.groupId)).toEqual(deck.cards.map((x) => x.groupId));
   });
 
   it('matches when every household member likes the same apartment', async () => {

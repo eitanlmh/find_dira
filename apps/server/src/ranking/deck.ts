@@ -12,7 +12,7 @@ import {
 import { bind, type Db } from '../db/database';
 import { getPriceHistory, rowToListing, type ListingRow } from '../db/listings';
 import { userFilters, userSwipes, type UserRow } from '../db/users';
-import { areaMedianPpsqm } from './area-stats';
+import { areaMedianPpsqm, isPpsqmComparable } from './area-stats';
 import { extractFeatures, trainModel, type Example, type PreferenceModel } from './model';
 
 const HOUR = 3_600_000;
@@ -140,7 +140,8 @@ export function scoreListing(
   model: PreferenceModel | undefined,
   now = Date.now(),
 ): Scored {
-  const median = areaMedianPpsqm(db, l);
+  const comparable = isPpsqmComparable(l);
+  const median = comparable ? areaMedianPpsqm(db, l) : undefined;
   const ppsqm = l.price !== undefined && l.sqm ? l.price / l.sqm : undefined;
   const ageHours = (now - Date.parse(l.firstSeenAt)) / HOUR;
   const reasons: Reason[] = [];
@@ -154,8 +155,10 @@ export function scoreListing(
   if (l.price !== undefined && filters.priceMax) score += Math.max(-0.5, 0.6 * (1 - l.price / filters.priceMax));
   if (ppsqm && median) {
     const below = (median - ppsqm) / median;
-    score += 1.5 * Math.max(-0.5, Math.min(0.5, below));
-    if (below >= 0.12) {
+    // More than 45% below the area is usually bad data (m² includes a yard, a typo), not a deal.
+    const plausible = below <= 0.45;
+    if (plausible) score += 1.5 * Math.max(-0.5, Math.min(0.5, below));
+    if (plausible && below >= 0.12) {
       badges.push('goodDeal');
       reasons.push({ key: 'belowMedian', value: Math.round(below * 100) });
     }
@@ -258,6 +261,20 @@ function toCard(groupId: string, listing: Listing, sources: ListingSourceRef[], 
   };
 }
 
+/** Deterministic PRNG so the deck order is stable for a given state (refreshing doesn't reshuffle). */
+function seededRandom(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export interface DeckOptions {
   limit?: number;
   /** Groups already in the client's queue. */
@@ -283,7 +300,8 @@ export function buildDeck(db: Db, user: UserRow, opts: DeckOptions = {}): { card
   }
   scored.sort((a, b) => b.s.score - a.s.score);
 
-  const random = opts.random ?? Math.random;
+  const swipeCount = (db.prepare('SELECT COUNT(*) AS n FROM swipes WHERE user_id = ?').get(user.id) as { n: number }).n;
+  const random = opts.random ?? seededRandom(`${user.id}:${swipeCount}`);
   const explore = opts.explore ?? 0.15;
   const top = scored.slice(0, limit);
   const rest = scored.slice(limit);

@@ -24,6 +24,16 @@ const base = (over: Partial<NormalizedListing>): NormalizedListing => ({
   ...over,
 });
 
+describe('price per m² sanity', () => {
+  it('only compares like with like', async () => {
+    const { isPpsqmComparable } = await import('../src/ranking/area-stats');
+    expect(isPpsqmComparable({ propertyType: 'apartment', rooms: 3, sqm: 75 })).toBe(true);
+    expect(isPpsqmComparable({ propertyType: 'house', rooms: 3, sqm: 140 })).toBe(false);
+    expect(isPpsqmComparable({ propertyType: 'apartment', rooms: 2, sqm: 160 })).toBe(false);
+    expect(isPpsqmComparable({ propertyType: 'room', rooms: 1, sqm: 12 })).toBe(false);
+  });
+});
+
 describe('robots.txt', () => {
   const komo = `User-agent: *
 Disallow: /api/

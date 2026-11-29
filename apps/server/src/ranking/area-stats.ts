@@ -8,6 +8,16 @@ import type { Db } from '../db/database';
 const MIN_SAMPLES = 6;
 const TTL_MS = 10 * 60_000;
 
+/**
+ * Price per m² only means something between comparable homes: houses (land), rooms in shared
+ * flats, and listings whose m² clearly includes a yard (> 55 m² per room) are left out.
+ */
+export function isPpsqmComparable(l: { propertyType?: string | null; rooms?: number | null; sqm?: number | null }): boolean {
+  if (l.propertyType === 'house' || l.propertyType === 'room' || l.propertyType === 'other') return false;
+  if (l.rooms && l.sqm && l.sqm / l.rooms > 55) return false;
+  return true;
+}
+
 interface Stats {
   at: number;
   hood: Map<string, number>;
@@ -27,10 +37,18 @@ function median(values: number[]): number | undefined {
 function build(db: Db): Stats {
   const rows = db
     .prepare(
-      `SELECT deal_type, city_id, neighborhood, rooms, price, sqm FROM listings
+      `SELECT deal_type, city_id, neighborhood, rooms, price, sqm, property_type FROM listings
        WHERE active = 1 AND price > 0 AND sqm >= 12 AND city_id IS NOT NULL`,
     )
-    .all() as Array<{ deal_type: string; city_id: string; neighborhood: string | null; rooms: number | null; price: number; sqm: number }>;
+    .all() as Array<{
+    deal_type: string;
+    city_id: string;
+    neighborhood: string | null;
+    rooms: number | null;
+    price: number;
+    sqm: number;
+    property_type: string | null;
+  }>;
   const buckets = { hood: new Map<string, number[]>(), cityRooms: new Map<string, number[]>(), city: new Map<string, number[]>() };
   const push = (m: Map<string, number[]>, k: string, v: number) => {
     const list = m.get(k);
@@ -38,6 +56,7 @@ function build(db: Db): Stats {
     else m.set(k, [v]);
   };
   for (const r of rows) {
+    if (!isPpsqmComparable({ propertyType: r.property_type, rooms: r.rooms, sqm: r.sqm })) continue;
     const ppsqm = r.price / r.sqm;
     if (!Number.isFinite(ppsqm)) continue;
     if (r.neighborhood) push(buckets.hood, `${r.deal_type}|${r.city_id}|${foldText(r.neighborhood)}`, ppsqm);

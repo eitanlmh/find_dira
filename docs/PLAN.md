@@ -23,7 +23,9 @@ Also:
 - **Sources page**: status of every source (ok / blocked / error), last run, listing counts, a "run now" button.
 - Hebrew (RTL) first, English toggle. Mobile first; works on desktop with keyboard shortcuts (← → ↑, Backspace = undo).
 
-## 2. Sources (checked live on 2026-11-29 from a cloud container)
+## 2. Sources
+
+What I expected before building (the table below). What the live runs actually showed is under *Status after v1* at the end.
 
 | Source | How | Status from cloud | Notes |
 |---|---|---|---|
@@ -77,7 +79,21 @@ packages/shared  types, city gazetteer (per-source city ids), Hebrew text parser
 7. Verification: unit + API tests, Playwright E2E of the swipe flow on a phone viewport, a real crawl into the deck, screenshots.
 8. Packaging: Dockerfile, docker-compose, README, GitHub Actions CI.
 
-## 5. Later (not in v1)
+## 5. Status after v1 (live runs from a cloud container, 2026-11-29)
+
+| Source | Result |
+|---|---|
+| OnMap | ✅ 56 Tel Aviv rentals per run, details for new ones |
+| Komo | ✅ newest 20 per city: pages after the first redirect anonymous visitors to a login page, so paging stops there |
+| Yad2 | ✅ 198 Tel Aviv rentals in one request. The map feed needs `region` + `city` (CBS code) and honours `minPrice/maxPrice/minRooms/maxRooms`. Radware started captcha-redirecting after ~9 quick requests during probing, so the adapter makes one request per city per run, 10 s apart, without per-listing calls; regions it doesn't know are discovered once and saved |
+| Telegram | ✅ channel pages parse; posts go through the free-text parser |
+| Madlan, Homeless | ⛔ Cloudflare from the cloud server; reported as *blocked* on the Sources page |
+
+Dedup merged the same apartment found on OnMap and Yad2, plus several Yad2 re-posts. Lessons that changed the code:
+- Agencies reuse template text, so text- and location-based merges now require that no known field contradicts (street, number, floor, neighborhood, size).
+- Price-per-m² comparisons now skip houses, rooms in shared flats, and listings over 55 m² per room (yards), and ignore "deals" more than 45% below the area median.
+
+## 6. Later (not in v1)
 
 - Push alerts for high-scoring new listings (Telegram bot or Web Push).
 - Map view of the deck and likes; commute-time filter (e.g. "≤ 25 min to work").

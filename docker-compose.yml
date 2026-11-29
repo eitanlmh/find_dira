@@ -1,0 +1,16 @@
+services:
+  find-dira:
+    build: .
+    image: find-dira:latest
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      # Optional: require a password to create a session (set this if the app is reachable from the internet).
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      # Optional: public Telegram channels, e.g. "dirot_tlv:tel-aviv,another_channel"
+      TELEGRAM_CHANNELS: ${TELEGRAM_CHANNELS:-}
+      CRAWL_INTERVAL_MINUTES: ${CRAWL_INTERVAL_MINUTES:-30}
+      SOURCES: ${SOURCES:-onmap,komo,yad2,madlan,homeless,telegram}
+    volumes:
+      - ./data:/data
