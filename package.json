@@ -1,0 +1,32 @@
+{
+  "name": "find-dira",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tinder-style apartment finder that aggregates Israeli listing sites into one swipe deck",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @find-dira/web",
+    "start": "npm run start -w @find-dira/server",
+    "crawl": "npm run crawl -w @find-dira/server --",
+    "seed:demo": "npm run seed:demo -w @find-dira/server",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,167 @@
+{
+ "old_slugs": [],
+ "user_id": "user",
+ "agency_id": "agency",
+ "section": "residence",
+ "search_option": "rent",
+ "property_type": "apartment",
+ "description": "להשכרה ללא עמלת תיווך! דירת 2 חדרים בבניין בוטיק חדש, 53 מ\"ר, קומת קרקע עם נגישות מלאה. חניה בחניון תת קרקעי, ממ\"ד, מיזוג מרכזי ודוד שמש. בבניין יש מעלית. כניסה מיידית. ועד 440 ש\"ח.",
+ "is_active": true,
+ "is_promoted": false,
+ "is_top_promoted": false,
+ "is_rocket_promoted": false,
+ "is_autojump_enabled": false,
+ "is_suspended": false,
+ "is_deleted": false,
+ "realtor_property": true,
+ "published": null,
+ "has_photos": true,
+ "images": [
+  {
+   "description": "",
+   "thumbnail": "https://onmap.pro/images/1795795540275-2.thumbnail.webp",
+   "gallery": "https://onmap.pro/images/1795795540275-2.gallery.webp",
+   "full": "https://onmap.pro/images/1795795540275-2.full.webp"
+  },
+  {
+   "description": "",
+   "thumbnail": "https://onmap.pro/images/1795795539861-3.thumbnail.webp",
+   "gallery": "https://onmap.pro/images/1795795539861-3.gallery.webp",
+   "full": "https://onmap.pro/images/1795795539861-3.full.webp"
+  }
+ ],
+ "static_mapbox_image": {
+  "en": "https://onmap.pro/mapbox/34.7844141_32.0942981-en-1280x500.webp",
+  "he": "https://onmap.pro/mapbox/34.7844141_32.0942981-he-1280x500.webp",
+  "ru": "https://onmap.pro/mapbox/34.7844141_32.0942981-ru-1280x500.webp",
+  "fr": "https://onmap.pro/mapbox/34.7844141_32.0942981-en-1280x500.webp"
+ },
+ "address": {
+  "en": {
+   "country_name": "Israel",
+   "city_name": "Tel Aviv-Yafo",
+   "neighborhood": "Northern Part of New North",
+   "street_name": "Miriam HaHashmonait St.",
+   "house_number": "30"
+  },
+  "he": {
+   "country_name": "ישראל",
+   "city_name": "תל אביב יפו",
+   "neighborhood": "הצפון החדש החלק הצפוני",
+   "street_name": "מרים החשמונאית",
+   "house_number": "30"
+  },
+  "ru": {
+   "city_name": "Тель-Авив",
+   "city_name_in": "в Тель-Авиве"
+  },
+  "fr": null,
+  "location": {
+   "lat": 32.0942981,
+   "lon": 34.7844141
+  },
+  "place_id": "BkEJqzZQw",
+  "tags": [
+   "tel-aviv-yafo",
+   "miriam-hahashmonait",
+   "30"
+  ],
+  "country_code": "IL"
+ },
+ "additional_info": {
+  "area": {
+   "base": 53,
+   "garden": null,
+   "field": null
+  },
+  "hasBasement": null,
+  "payments": {
+   "rental": 12,
+   "tax": null,
+   "maintenance": null
+  },
+  "rooms": 2,
+  "parking": {
+   "aboveground": "none",
+   "underground": "1"
+  },
+  "bathrooms": 1,
+  "toilets": 1,
+  "elevators": 1,
+  "balconies": null,
+  "only_part": null,
+  "floor": {
+   "on_the": 0,
+   "out_of": 6
+  },
+  "entry_date": {
+   "date": null,
+   "immediate": true,
+   "flexible": false
+  },
+  "construction_year": 2026,
+  "light_direction": {
+   "north": null,
+   "east": true,
+   "south": true,
+   "west": null
+  }
+ },
+ "commodities": [
+  "accessible",
+  "air_conditioner",
+  "renovation",
+  "shelter",
+  "stroller_room"
+ ],
+ "price": 8500,
+ "currency": "ILS",
+ "contacts": {
+  "primary": {
+   "name": "Agent Name",
+   "company_name": "Example Realty",
+   "from_user_himself": false,
+   "realtor_id": "X",
+   "licence_number": null,
+   "phone_masked": "050-XXXXXXX"
+  },
+  "secondary": null
+ },
+ "verification": {
+  "date": null,
+  "verified": false
+ },
+ "share_date": null,
+ "videos": [
+  {
+   "id": "videos/uploads/SJnIcQwJ7x",
+   "source": "internal",
+   "storage": "r2",
+   "status": "ready",
+   "description": ""
+  }
+ ],
+ "vr_link": null,
+ "phone_clicks_count": 0,
+ "ai_description_attempts": 0,
+ "ai_description_attempt_dates": [],
+ "id": "HJBgjQw17e",
+ "search_date": "2026-11-29T15:29:00.578Z",
+ "plans": [],
+ "created_at": "2026-11-27T16:08:12.954Z",
+ "updated_at": "2026-11-27T16:08:14.790Z",
+ "normalized_id": "hjbgjqw17e",
+ "slug": "apartment-for-rent-tel-aviv-yafo-northern-part-of-new-north-hjbgjqw17e",
+ "company_contacts": {
+  "logo": null,
+  "name": {
+   "he": "Example Realty",
+   "en": null,
+   "ru": null,
+   "fr": null
+  }
+ },
+ "is_company_active": true,
+ "should_remove_property_realtor_icon": false,
+ "thumbnail": "https://onmap.pro/images/1795795540275-2.thumbnail.webp"
+}

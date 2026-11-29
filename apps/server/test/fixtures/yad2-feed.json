@@ -1,0 +1,245 @@
+{
+ "_comment": "Structure captured live from gw.yad2.co.il/realestate-feed/rent/map (2026-11-29); trimmed to 4 markers, customer data removed.",
+ "data": {
+  "markers": [
+   {
+    "address": {
+     "region": {
+      "text": "תל אביב והסביבה",
+      "id": 3
+     },
+     "city": {
+      "id": 5000,
+      "text": "תל אביב יפו"
+     },
+     "area": {
+      "text": "אזור תל אביב יפו"
+     },
+     "neighborhood": {
+      "id": 1462,
+      "text": "גני שרונה, קרית הממשלה"
+     },
+     "street": {
+      "text": "אלוף קלמן מגן"
+     },
+     "house": {
+      "number": 3,
+      "floor": 4
+     },
+     "coords": {
+      "lon": 34.78771,
+      "lat": 32.071351
+     }
+    },
+    "dates": {
+     "approvedAt": "2026-10-23T12:11:10"
+    },
+    "subcategoryId": 2,
+    "categoryId": 2,
+    "adType": "private",
+    "price": 10600,
+    "token": "hfv57w9a",
+    "additionalDetails": {
+     "property": {
+      "text": "דירה"
+     },
+     "roomsCount": 3,
+     "squareMeter": 120,
+     "propertyCondition": {
+      "id": 6
+     },
+     "promotions": []
+    },
+    "metaData": {
+     "coverImage": "https://img.yad2.co.il/Pic/202610/23/2_2/o/y2_1pa_010234_20261023120040.jpeg",
+     "images": [
+      "https://img.yad2.co.il/Pic/202610/23/2_2/o/y2_1pa_010234_20261023120040.jpeg",
+      "https://img.yad2.co.il/Pic/202610/23/2_2/o/y2_1pa_010009_20261023120040.jpeg"
+     ]
+    },
+    "tags": [],
+    "orderId": 57662099,
+    "priority": 1
+   },
+   {
+    "address": {
+     "region": {
+      "text": "תל אביב והסביבה",
+      "id": 3
+     },
+     "city": {
+      "id": 5000,
+      "text": "תל אביב יפו"
+     },
+     "area": {
+      "text": "אזור תל אביב יפו"
+     },
+     "neighborhood": {
+      "id": 1520,
+      "text": "לב תל אביב, לב העיר צפון"
+     },
+     "street": {
+      "text": "רציף הרברט סמואל"
+     },
+     "house": {
+      "floor": 9
+     },
+     "coords": {
+      "lon": 34.7652018543689,
+      "lat": 32.0738726504854
+     }
+    },
+    "subcategoryId": 6,
+    "categoryId": 2,
+    "adType": "commercial",
+    "price": 19500,
+    "token": "25bpk71b",
+    "additionalDetails": {
+     "property": {
+      "text": "דירה"
+     },
+     "roomsCount": 3,
+     "squareMeter": 115,
+     "propertyCondition": {
+      "id": 2
+     },
+     "promotions": []
+    },
+    "metaData": {
+     "coverImage": "https://img.yad2.co.il/Pic/202606/01/2_6/o/y2_3_999633_20260601.png",
+     "images": [
+      "https://img.yad2.co.il/Pic/202606/01/2_6/o/y2_3_999633_20260601.png",
+      "https://img.yad2.co.il/Pic/202606/01/2_6/o/y2_1_vzc6nwu_993652_20260601.png"
+     ]
+    },
+    "tags": [],
+    "orderId": 57068150,
+    "priority": 1
+   },
+   {
+    "address": {
+     "region": {
+      "text": "תל אביב והסביבה",
+      "id": 3
+     },
+     "city": {
+      "id": 5000,
+      "text": "תל אביב יפו"
+     },
+     "area": {
+      "text": "אזור תל אביב יפו"
+     },
+     "neighborhood": {
+      "id": 485,
+      "text": "מונטיפיורי, הרכבת"
+     },
+     "street": {
+      "text": "גרשון ש\"ץ"
+     },
+     "house": {
+      "number": 32,
+      "floor": 0
+     },
+     "coords": {
+      "lon": 34.790424,
+      "lat": 32.068744
+     }
+    },
+    "subcategoryId": 2,
+    "categoryId": 2,
+    "adType": "private",
+    "price": 600,
+    "token": "yfu83cyo",
+    "additionalDetails": {
+     "property": {
+      "text": "חניה"
+     },
+     "roomsCount": 1,
+     "squareMeter": 12,
+     "propertyCondition": {
+      "id": 3
+     },
+     "promotions": []
+    },
+    "metaData": {
+     "coverImage": "https://img.yad2.co.il/Pic/202610/20/2_2/o/y2_1_05571_20261020090946.jpeg",
+     "images": [
+      "https://img.yad2.co.il/Pic/202610/20/2_2/o/y2_1_05571_20261020090946.jpeg"
+     ]
+    },
+    "tags": [],
+    "orderId": 57646065,
+    "priority": 1
+   },
+   {
+    "address": {
+     "region": {
+      "text": "תל אביב והסביבה",
+      "id": 3
+     },
+     "city": {
+      "id": 5000,
+      "text": "תל אביב יפו"
+     },
+     "area": {
+      "text": "אזור תל אביב יפו"
+     },
+     "neighborhood": {
+      "id": 1461,
+      "text": "הצפון הישן - החלק הדרומי"
+     },
+     "street": {
+      "text": "גליקסון"
+     },
+     "house": {
+      "number": 6,
+      "floor": 0
+     },
+     "coords": {
+      "lat": 32.077241,
+      "lon": 34.772393
+     }
+    },
+    "dates": {
+     "approvedAt": "2026-10-25T18:56:38"
+    },
+    "subcategoryId": 2,
+    "categoryId": 2,
+    "adType": "private",
+    "price": 560,
+    "token": "83wlwbx3",
+    "additionalDetails": {
+     "property": {
+      "text": "מחסן"
+     },
+     "roomsCount": 1,
+     "squareMeter": 5,
+     "propertyCondition": {
+      "id": 3
+     },
+     "promotions": []
+    },
+    "inProperty": {
+     "isEarlyAccess": true
+    },
+    "metaData": {
+     "coverImage": "https://img.yad2.co.il/Pic/202610/25/2_2/o/y2_1pa_010247_20261025185207.jpeg",
+     "images": [
+      "https://img.yad2.co.il/Pic/202610/25/2_2/o/y2_1pa_010247_20261025185207.jpeg",
+      "https://img.yad2.co.il/Pic/202610/25/2_2/o/y2_1pa_010626_20261025185211.jpeg"
+     ]
+    },
+    "tags": [],
+    "priceBeforeTag": 600,
+    "orderId": 57670476,
+    "priority": 1
+   }
+  ],
+  "yad1Markers": [],
+  "clusters": [],
+  "yad1Promotions": [],
+  "agencyPromotions": [],
+  "grayMarkers": []
+ },
+ "message": "OK"
+}

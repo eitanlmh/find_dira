@@ -1,0 +1,251 @@
+{
+ "data": [
+  {
+   "search_option": "rent",
+   "property_type": "apartment",
+   "is_promoted": false,
+   "is_top_promoted": false,
+   "is_rocket_promoted": false,
+   "images": [
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1795795540275-2.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1795795540275-2.gallery.webp",
+     "full": "https://onmap.pro/images/1795795540275-2.full.webp"
+    },
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1795795539861-3.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1795795539861-3.gallery.webp",
+     "full": "https://onmap.pro/images/1795795539861-3.full.webp"
+    }
+   ],
+   "address": {
+    "en": {
+     "country_name": "Israel",
+     "city_name": "Tel Aviv-Yafo",
+     "neighborhood": "Northern Part of New North",
+     "street_name": "Miriam HaHashmonait St.",
+     "house_number": "30"
+    },
+    "he": {
+     "country_name": "ישראל",
+     "city_name": "תל אביב יפו",
+     "neighborhood": "הצפון החדש החלק הצפוני",
+     "street_name": "מרים החשמונאית",
+     "house_number": "30"
+    },
+    "ru": null,
+    "fr": null,
+    "location": {
+     "lat": 32.0942981,
+     "lon": 34.7844141
+    },
+    "place_id": "BkEJqzZQw",
+    "tags": [
+     "tel-aviv-yafo",
+     "miriam-hahashmonait",
+     "30"
+    ],
+    "google_place_id": "ChIJQbMuEPJLHRURYzFpW5oOAuQ",
+    "country_code": "IL"
+   },
+   "additional_info": {
+    "area": {
+     "base": 53,
+     "garden": null,
+     "field": null
+    },
+    "rooms": 2,
+    "parking": {
+     "aboveground": "none",
+     "underground": "1"
+    },
+    "bathrooms": 1,
+    "floor": {
+     "on_the": 0,
+     "out_of": 6
+    }
+   },
+   "price": 8500,
+   "currency": "ILS",
+   "vr_link": null,
+   "id": "HJBgjQw17e",
+   "search_date": "2026-11-29T15:29:00.578Z",
+   "created_at": "2026-11-27T16:08:12.954Z",
+   "slug": "apartment-for-rent-tel-aviv-yafo-northern-part-of-new-north-hjbgjqw17e",
+   "thumbnail": "https://onmap.pro/images/1795795540275-2.thumbnail.webp"
+  },
+  {
+   "search_option": "rent",
+   "property_type": "loft",
+   "is_promoted": true,
+   "is_top_promoted": false,
+   "is_rocket_promoted": false,
+   "images": [
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1794915073009-IMG_0985.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1794915073009-IMG_0985.gallery.webp",
+     "full": "https://onmap.pro/images/1794915073009-IMG_0985.full.webp"
+    },
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1794915127148-IMG_1004.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1794915127148-IMG_1004.gallery.webp",
+     "full": "https://onmap.pro/images/1794915127148-IMG_1004.full.webp"
+    }
+   ],
+   "address": {
+    "en": {
+     "country_name": "Israel",
+     "city_name": "Tel Aviv-Yafo",
+     "neighborhood": "Neve Tsedek",
+     "street_name": "Eilat St.",
+     "house_number": null
+    },
+    "he": {
+     "country_name": "ישראל",
+     "city_name": "תל אביב יפו",
+     "neighborhood": "נווה צדק",
+     "street_name": "אילת",
+     "house_number": null
+    },
+    "ru": null,
+    "fr": null,
+    "location": {
+     "lat": 32.0597243,
+     "lon": 34.76701060000001
+    },
+    "place_id": "r19_LSH0Q",
+    "tags": [
+     "tel-aviv-yafo",
+     "eilat",
+     "61"
+    ],
+    "country_code": "IL"
+   },
+   "additional_info": {
+    "area": {
+     "base": 60,
+     "garden": null,
+     "field": null
+    },
+    "rooms": 2,
+    "parking": {
+     "aboveground": "none",
+     "underground": "1"
+    },
+    "bathrooms": 1,
+    "floor": {
+     "on_the": 3,
+     "out_of": 28
+    }
+   },
+   "price": 9000,
+   "currency": "ILS",
+   "vr_link": null,
+   "id": "HyefI2g0fg",
+   "search_date": "2026-11-29T13:59:00.572Z",
+   "created_at": "2026-11-10T15:19:35.618Z",
+   "slug": "loft-for-rent-tel-aviv-yafo-neve-tsedek-hyefi2g0fg",
+   "thumbnail": "https://onmap.pro/images/1794915073009-IMG_0985.thumbnail.webp"
+  },
+  {
+   "search_option": "rent",
+   "property_type": "apartment",
+   "is_promoted": false,
+   "is_top_promoted": false,
+   "is_rocket_promoted": false,
+   "images": [
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1794473559602-IMG_3917.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1794473559602-IMG_3917.gallery.webp",
+     "full": "https://onmap.pro/images/1794473559602-IMG_3917.full.webp"
+    },
+    {
+     "description": "",
+     "thumbnail": "https://onmap.pro/images/1794473552338-a5afbb62-b637-42ea-a446-ddf43dc154e1.thumbnail.webp",
+     "gallery": "https://onmap.pro/images/1794473552338-a5afbb62-b637-42ea-a446-ddf43dc154e1.gallery.webp",
+     "full": "https://onmap.pro/images/1794473552338-a5afbb62-b637-42ea-a446-ddf43dc154e1.full.webp"
+    }
+   ],
+   "address": {
+    "en": {
+     "country_name": "Israel",
+     "city_name": "Tel Aviv-Yafo",
+     "neighborhood": "Giv'at ha-Tmarim-Yafo Dalet",
+     "street_name": "Sumkan St.",
+     "house_number": null
+    },
+    "he": {
+     "country_name": "ישראל",
+     "city_name": "תל אביב יפו",
+     "neighborhood": "גבעת התמרים יפו ד'",
+     "street_name": "סומקן",
+     "house_number": null
+    },
+    "ru": null,
+    "fr": null,
+    "location": {
+     "lat": 32.033818,
+     "lon": 34.7577121
+    },
+    "place_id": "rkSIXx7-I",
+    "tags": [
+     "tel-aviv-yafo",
+     "sumkan",
+     "1"
+    ],
+    "google_place_id": "ChIJjXkjAUyzAhUR8M-6AtYKvao",
+    "country_code": "IL"
+   },
+   "additional_info": {
+    "area": {
+     "base": 60,
+     "garden": null,
+     "field": null
+    },
+    "rooms": 2.5,
+    "bathrooms": 1,
+    "floor": {
+     "on_the": 4,
+     "out_of": 4
+    }
+   },
+   "price": 4500,
+   "currency": "ILS",
+   "vr_link": null,
+   "id": "Hy7OCg70Me",
+   "search_date": "2026-11-29T09:11:56.928Z",
+   "created_at": "2026-11-12T08:52:59.412Z",
+   "slug": "apartment-for-rent-tel-aviv-yafo-givat-ha-tmarim-yafo-dalet-hy7ocg70me",
+   "thumbnail": "https://onmap.pro/images/1794473559602-IMG_3917.thumbnail.webp"
+  }
+ ],
+ "meta": {
+  "cityPolygon": [
+   [
+    [
+     [
+      34.78,
+      32.09
+     ],
+     [
+      34.79,
+      32.09
+     ],
+     [
+      34.79,
+      32.1
+     ],
+     [
+      34.78,
+      32.09
+     ]
+    ]
+   ]
+  ]
+ }
+}
