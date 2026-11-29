@@ -7,7 +7,9 @@ import type { Db } from '../db/database';
  *  1. same deal, city, normalized street + house number and rooms; floor equal when both known;
  *     price within 7% and m² within 12% when both known; or
  *  2. within 40 m with the same rooms (and floor), price within 5%; or
- *  3. near-identical description (Jaccard ≥ 0.6) with the same rooms and price within 3%.
+ *  3. near-identical description (Jaccard ≥ 0.7) with the same rooms and price within 3%.
+ * Fallbacks 2 and 3 also require that nothing known contradicts it (street, house number, floor,
+ * neighborhood, size), because agencies post many different apartments with the same template text.
  */
 
 export function dedupKey(l: Pick<NormalizedListing, 'dealType' | 'cityId' | 'street' | 'houseNumber' | 'rooms'>): string | undefined {
@@ -27,7 +29,12 @@ interface Candidate {
   lat: number | null;
   lng: number | null;
   description: string | null;
+  street: string | null;
+  house_number: string | null;
+  neighborhood: string | null;
 }
+
+const COLS = 'id, group_id, price, sqm, floor, rooms, lat, lng, description, street, house_number, neighborhood';
 
 const within = (a: number | null | undefined, b: number | null | undefined, pct: number): boolean => {
   if (a == null || b == null) return true;
@@ -44,6 +51,16 @@ export function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: n
   const dLng = toRad(lng2 - lng1);
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/** True when a field both listings know disagrees: then they are different apartments. */
+function contradicts(c: Candidate, l: NormalizedListing): boolean {
+  const differ = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && a !== b;
+  if (differ(normalizeStreet(c.street), normalizeStreet(l.street))) return true;
+  if (differ(normalizeHouseNumber(c.house_number), normalizeHouseNumber(l.houseNumber))) return true;
+  if (!sameFloor(c.floor, l.floor)) return true;
+  if (differ(c.neighborhood ? foldText(c.neighborhood) : null, l.neighborhood ? foldText(l.neighborhood) : null)) return true;
+  return !within(c.sqm, l.sqm, 0.08);
 }
 
 function tokens(s: string): Set<string> {
@@ -63,7 +80,7 @@ export function findDuplicateGroup(db: Db, l: NormalizedListing, selfId: string)
   const key = dedupKey(l);
   if (key) {
     const rows = db
-      .prepare('SELECT id, group_id, price, sqm, floor, rooms, lat, lng, description FROM listings WHERE dedup_key = ? AND id != ?')
+      .prepare(`SELECT ${COLS} FROM listings WHERE dedup_key = ? AND id != ?`)
       .all(key, selfId) as unknown as Candidate[];
     const hit = rows.find((c) => sameFloor(c.floor, l.floor) && within(c.price, l.price, 0.07) && within(c.sqm, l.sqm, 0.12));
     if (hit) return hit.group_id;
@@ -74,7 +91,7 @@ export function findDuplicateGroup(db: Db, l: NormalizedListing, selfId: string)
     const dLng = 0.0006;
     const rows = db
       .prepare(
-        `SELECT id, group_id, price, sqm, floor, rooms, lat, lng, description FROM listings
+        `SELECT ${COLS} FROM listings
          WHERE deal_type = ? AND rooms = ? AND id != ? AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?`,
       )
       .all(l.dealType, l.rooms, selfId, l.lat - dLat, l.lat + dLat, l.lng - dLng, l.lng + dLng) as unknown as Candidate[];
@@ -84,8 +101,8 @@ export function findDuplicateGroup(db: Db, l: NormalizedListing, selfId: string)
         c.lng !== null &&
         c.price !== null &&
         distanceMeters(l.lat as number, l.lng as number, c.lat, c.lng) <= 40 &&
-        sameFloor(c.floor, l.floor) &&
-        within(c.price, l.price, 0.05),
+        within(c.price, l.price, 0.05) &&
+        !contradicts(c, l),
     );
     if (hit) return hit.group_id;
   }
@@ -93,11 +110,11 @@ export function findDuplicateGroup(db: Db, l: NormalizedListing, selfId: string)
   if (l.description && l.description.length >= 60 && l.cityId && l.rooms !== undefined && l.price !== undefined) {
     const rows = db
       .prepare(
-        `SELECT id, group_id, price, sqm, floor, rooms, lat, lng, description FROM listings
+        `SELECT ${COLS} FROM listings
          WHERE deal_type = ? AND city_id = ? AND rooms = ? AND id != ? AND price BETWEEN ? AND ? AND description IS NOT NULL`,
       )
       .all(l.dealType, l.cityId, l.rooms, selfId, Math.floor(l.price * 0.97), Math.ceil(l.price * 1.03)) as unknown as Candidate[];
-    const hit = rows.find((c) => c.description && jaccard(c.description, l.description as string) >= 0.6);
+    const hit = rows.find((c) => c.description && !contradicts(c, l) && jaccard(c.description, l.description as string) >= 0.7);
     if (hit) return hit.group_id;
   }
   return undefined;

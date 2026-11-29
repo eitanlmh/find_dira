@@ -86,6 +86,16 @@ describe('dedup + ingest', () => {
     expect(getListing(db, 'komo:img')?.images).toEqual(['x', 'y', 'z']);
   });
 
+  it('does not merge different apartments that share a template description', () => {
+    const db = openDb(':memory:');
+    const text = 'להשכרה דירת 3 חדרים מרווחת ומוארת עם מרפסת שמש, מעלית וחניה, קרוב לתחבורה ציבורית ולפארק. ללא תיווך! לפרטים נוספים צרו קשר.';
+    const a = ingestListing(db, base({ sourceId: 't1', rooms: 3, price: 7000, street: 'דיזנגוף', description: text }));
+    const b = ingestListing(db, base({ source: 'onmap', sourceId: 't2', rooms: 3, price: 7100, street: 'אבן גבירול', description: text }));
+    const c = ingestListing(db, base({ source: 'onmap', sourceId: 't3', rooms: 3, price: 7050, description: text }));
+    expect(b.groupId).not.toBe(a.groupId);
+    expect(c.groupId).toBe(a.groupId); // nothing contradicts: same text, same price band
+  });
+
   it('groups by location when there is no street', () => {
     const db = openDb(':memory:');
     const a = ingestListing(db, base({ sourceId: 'g1', lat: 32.08, lng: 34.78, rooms: 2, price: 5000 }));
