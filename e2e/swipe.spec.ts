@@ -45,6 +45,11 @@ test('buttons, keyboard and undo', async ({ page }) => {
 
   await page.getByRole('button', { name: 'פרטים' }).first().click();
   await expect(page.getByTestId('details')).toBeVisible();
+  // The map under the photos: OpenStreetMap tiles around the listing, tapping opens Google Maps.
+  const map = page.getByTestId('mini-map');
+  await expect(map).toBeVisible();
+  await expect(map.locator('img.map-tile').first()).toHaveAttribute('src', /^https:\/\/tile\.openstreetmap\.org\/16\//);
+  await expect(map.locator('a.map-link')).toHaveAttribute('href', /google\.com\/maps/);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('details')).toBeHidden();
 });

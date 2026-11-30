@@ -16,6 +16,7 @@ import {
 import { PROPERTY_LABELS, STATUS_KEYS } from '../i18n';
 import { useApp } from '../state';
 import { AmenityChips, Badges, Reasons } from './Chips';
+import { MiniMap } from './MiniMap';
 import { Photo } from './Photo';
 
 interface LikedProps {
@@ -118,6 +119,11 @@ export function DetailsSheet({ card, onClose, onAction, liked }: Props) {
             {l.images.slice(0, 12).map((_, i) => (
               <span key={i} className={i === photo ? 'on' : ''} />
             ))}
+          </div>
+        )}
+        {card.location && (
+          <div className="sheet-map">
+            <MiniMap location={card.location} href={mapsUrl} label={t('details.openMap')} approximateLabel={t('details.approxLocation')} />
           </div>
         )}
 

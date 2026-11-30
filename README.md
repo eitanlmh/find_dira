@@ -10,6 +10,7 @@
 - **Areas, not just cities.** Narrow Tel Aviv down to the north (north of the Yarkon, Old North, New North and Bavli), the center, east, south or Jaffa, while the other cities you picked stay whole. Neighborhood names from every source are mapped to areas; listings without one are placed from nearby listings on the map or on the same street.
 - **Swipe like you mean it.** Drag or flick cards, tap the photo to flip through the gallery, undo a swipe, and use the keyboard on desktop (← → ↑, Backspace, Enter).
 - **Learns your taste.** A small per-user model retrains on every swipe. Cards explain themselves ("you like balconies", "18% below area price", "price dropped 5%").
+- **See where it is.** A small map under the photos pins the apartment; tap it for Google Maps. Ads without a map point (Komo, posts) get an approximate spot from other listings on the same street, marked as such.
 - **Price sense.** Price per m² against comparable listings in the same neighborhood or city, price-drop tracking, and a no-broker flag.
 - **Search together.** Create a household and share the 6-letter code. A match is an apartment every member liked.
 - **Likes board.** Track each place from new to contacted, visit, applied or rejected, with private notes.

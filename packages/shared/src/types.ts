@@ -109,6 +109,14 @@ export interface Reason {
   value?: string | number;
 }
 
+/** Where to put the pin on the map. */
+export interface CardLocation {
+  lat: number;
+  lng: number;
+  /** The ad has no map point; this was estimated from other listings on the same street. */
+  approximate?: boolean;
+}
+
 export interface DeckCard {
   groupId: string;
   listing: Listing;
@@ -120,6 +128,8 @@ export interface DeckCard {
   /** Median price per m² for comparable listings in the same area, if we have enough data. */
   areaMedianPpsqm?: number;
   priceDropPct?: number;
+  /** The listing's own coordinates, or an estimate from its street. Absent when unknown. */
+  location?: CardLocation;
 }
 
 export interface SearchFilters {

@@ -29,6 +29,7 @@ import { ingestListing } from '../pipeline/ingest';
 import { listingFromText } from '../pipeline/text-listing';
 import type { Scheduler } from '../pipeline/scheduler';
 import { buildDeck, cardForGroup } from '../ranking/deck';
+import { AreaLocator } from '../ranking/areas';
 import { isConnected, type DoritAuthState } from '../sources/dorit/auth';
 import { registerDoritRoutes } from './dorit';
 import { registerExtensionRoutes } from './extension';
@@ -181,8 +182,9 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
   // ---- likes board & matches ----
   const likedItems = (user: UserRow, onlyMatches: boolean): LikedItem[] => {
     const out: LikedItem[] = [];
+    const locator = new AreaLocator(db);
     for (const s of likedSwipes(db, user.id)) {
-      const card = cardForGroup(db, user, s.group_id);
+      const card = cardForGroup(db, user, s.group_id, locator);
       if (!card) continue;
       const others = likedByOthers(db, user, s.group_id);
       const match = others.length > 0 && isMatch(db, user, s.group_id);

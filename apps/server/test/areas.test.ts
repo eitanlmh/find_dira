@@ -8,7 +8,7 @@ import { ensureSourceState } from '../src/db/sources';
 import type { Http } from '../src/http/client';
 import { Crawler } from '../src/pipeline/crawler';
 import { ingestListing } from '../src/pipeline/ingest';
-import { nearestArea, streetArea } from '../src/ranking/areas';
+import { AreaLocator, nearestArea, streetArea } from '../src/ranking/areas';
 import { allAdapters, createAdapterMap } from '../src/sources';
 
 const noNetwork = async (): Promise<never> => {
@@ -186,5 +186,48 @@ describe('deck with areas: north Tel Aviv, Ramat HaSharon and Herzliya', () => {
       const res = await app.inject({ method: 'PATCH', url: '/api/me', headers, payload: { filters: { ...base, areas } } });
       expect(res.statusCode).toBe(400);
     }
+  });
+});
+
+describe('where the map pin goes', () => {
+  const listing = (key: string, over: Partial<NormalizedListing>): NormalizedListing => ({
+    source: 'yad2',
+    sourceId: key,
+    url: `https://example.com/${key}`,
+    dealType: 'rent',
+    cityId: 'tel-aviv',
+    city: 'תל אביב-יפו',
+    price: 7000,
+    rooms: 3,
+    amenities: {},
+    images: [],
+    description: `דירה ${key}`,
+    ...over,
+  });
+
+  it("uses the ad's own point, else estimates from the same street", () => {
+    const db = openDb(':memory:');
+    for (const l of [
+      listing('a', { street: 'ארלוזורוב', houseNumber: '20', lat: 32.0866, lng: 34.7747 }),
+      listing('b', { street: 'ארלוזורוב', houseNumber: '190', lat: 32.0886, lng: 34.7952 }),
+      listing('c', { street: 'שביל המרץ', houseNumber: '2', lat: 32.0612, lng: 34.7801 }),
+      listing('d', { street: 'שביל המרץ', houseNumber: '9', lat: 32.0618, lng: 34.7806 }),
+    ])
+      ingestListing(db, l);
+    const at = new AreaLocator(db);
+    const base = { cityId: 'tel-aviv' };
+    expect(at.locate({ ...base, lat: 32.1, lng: 34.8 })).toEqual({ lat: 32.1, lng: 34.8 });
+    // Komo-style ad: street and number, no point. Number 186 is nearest to 190.
+    expect(at.locate({ ...base, street: 'רחוב ארלוזורוב', houseNumber: '186' })).toEqual({ lat: 32.0886, lng: 34.7952, approximate: true });
+    // No number on a long street: no honest guess.
+    expect(at.locate({ ...base, street: 'ארלוזורוב' })).toBeUndefined();
+    // No number on a short street: its middle.
+    const mid = at.locate({ ...base, street: 'שביל המרץ' });
+    expect(mid?.approximate).toBe(true);
+    expect(mid?.lat).toBeCloseTo(32.0615, 4);
+    // Unknown street, or nothing at all.
+    expect(at.locate({ ...base, street: 'רחוב שלא קיים', houseNumber: '3' })).toBeUndefined();
+    expect(at.locate({ ...base })).toBeUndefined();
+    db.close();
   });
 });

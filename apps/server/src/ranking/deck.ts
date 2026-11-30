@@ -13,7 +13,7 @@ import { bind, type Db } from '../db/database';
 import { getPriceHistory, rowToListing, type ListingRow } from '../db/listings';
 import { userFilters, userSwipes, type UserRow } from '../db/users';
 import { areaMedianPpsqm, isPpsqmComparable } from './area-stats';
-import { areaFilter } from './areas';
+import { AreaLocator, areaFilter } from './areas';
 import { extractFeatures, trainModel, type Example, type PreferenceModel } from './model';
 
 const HOUR = 3_600_000;
@@ -248,11 +248,12 @@ function candidateGroups(db: Db, user: UserRow, f: SearchFilters, exclude: strin
   return groups;
 }
 
-function toCard(groupId: string, listing: Listing, sources: ListingSourceRef[], scored: Scored): DeckCard {
+function toCard(groupId: string, listing: Listing, sources: ListingSourceRef[], scored: Scored, locator: AreaLocator): DeckCard {
   return {
     groupId,
     listing,
     sources,
+    location: locator.locate(listing),
     score: scored.score,
     reasons: scored.reasons,
     badges: scored.badges,
@@ -292,7 +293,8 @@ export function buildDeck(db: Db, user: UserRow, opts: DeckOptions = {}): { card
   const groups = candidateGroups(db, user, filters, opts.exclude ?? []);
   const ids = [...groups.values()].flat().map((r) => r.id);
   const history = getPriceHistory(db, ids);
-  const inAreas = areaFilter(db, filters);
+  const locator = new AreaLocator(db);
+  const inAreas = areaFilter(db, filters, locator);
   const scored: Array<{ groupId: string; listing: Listing; sources: ListingSourceRef[]; s: Scored }> = [];
   for (const [groupId, rows] of groups) {
     const { listing, sources } = mergeGroup(rows);
@@ -320,17 +322,17 @@ export function buildDeck(db: Db, user: UserRow, opts: DeckOptions = {}): { card
     }
   }
   return {
-    cards: top.map((c) => toCard(c.groupId, c.listing, c.sources, c.s)),
+    cards: top.map((c) => toCard(c.groupId, c.listing, c.sources, c.s, locator)),
     remaining: scored.length,
   };
 }
 
 /** A single apartment as a card, for the details view and the likes board. */
-export function cardForGroup(db: Db, user: UserRow, groupId: string): DeckCard | undefined {
+export function cardForGroup(db: Db, user: UserRow, groupId: string, locator = new AreaLocator(db)): DeckCard | undefined {
   const rows = db.prepare('SELECT * FROM listings WHERE group_id = ? ORDER BY active DESC').all(groupId) as unknown as ListingRow[];
   if (!rows.length) return undefined;
   const { listing, sources } = mergeGroup(rows);
   listing.priceHistory = getPriceHistory(db, [listing.id]).get(listing.id) ?? [];
   const filters = userFilters(user);
-  return toCard(groupId, listing, sources, scoreListing(db, listing, sources, filters, modelFor(db, user, filters)));
+  return toCard(groupId, listing, sources, scoreListing(db, listing, sources, filters, modelFor(db, user, filters)), locator);
 }

@@ -5,7 +5,7 @@
  * that do name one: nearby ones on the map, or ones on the same street. A listing that still
  * can't be placed doesn't pass the filter, because the person asked for those areas only.
  */
-import { areaOfNeighborhood, normalizeStreet, parseAreaKey, type Listing, type SearchFilters } from '@find-dira/shared';
+import { areaOfNeighborhood, normalizeStreet, parseAreaKey, type CardLocation, type Listing, type SearchFilters } from '@find-dira/shared';
 import type { Db } from '../db/database';
 
 /** How far a reference listing may be, in meters, to vouch for an area. */
@@ -15,6 +15,8 @@ const K = 5;
 const MAJORITY = 0.6;
 /** Closest house number on the same street must be within this many numbers. */
 const HOUSE_SPAN = 30;
+/** Without a usable house number, only a street this short (meters from its middle) gives a map point. */
+const SHORT_STREET_M = 300;
 
 interface Point {
   lat: number;
@@ -29,13 +31,66 @@ interface Reference {
   points: Point[];
   streets: Map<string, StreetRef[]>;
 }
+interface StreetPoint {
+  house?: number;
+  lat: number;
+  lng: number;
+}
 
 type Locatable = Pick<Listing, 'cityId' | 'neighborhood' | 'lat' | 'lng' | 'street' | 'houseNumber'>;
 
 export class AreaLocator {
   private refs = new Map<string, Reference>();
+  private streetPoints = new Map<string, Map<string, StreetPoint[]>>();
 
   constructor(private readonly db: Db) {}
+
+  /**
+   * Where to pin a listing on the map: its own coordinates, or, for ads without a map point
+   * (Komo, posts), the listing with the closest house number on the same street, or the
+   * middle of a short street. Estimates are marked approximate.
+   */
+  locate(l: Locatable): CardLocation | undefined {
+    if (l.lat !== undefined && l.lng !== undefined) return { lat: l.lat, lng: l.lng };
+    const street = normalizeStreet(l.street);
+    if (!l.cityId || !street) return undefined;
+    const refs = this.streetPointsOf(l.cityId).get(street);
+    if (!refs?.length) return undefined;
+    const house = houseNumber(l.houseNumber);
+    if (house !== undefined) {
+      const numbered = refs.filter((r) => r.house !== undefined);
+      if (numbered.length) {
+        const closest = numbered.reduce((a, b) => (Math.abs(b.house! - house) < Math.abs(a.house! - house) ? b : a));
+        if (Math.abs(closest.house! - house) <= HOUSE_SPAN) return { lat: closest.lat, lng: closest.lng, approximate: true };
+      }
+    }
+    const lat = refs.reduce((s, r) => s + r.lat, 0) / refs.length;
+    const lng = refs.reduce((s, r) => s + r.lng, 0) / refs.length;
+    const spread = Math.max(...refs.map((r) => meters(lat, lng, r.lat, r.lng)));
+    return spread <= SHORT_STREET_M ? { lat, lng, approximate: true } : undefined;
+  }
+
+  private streetPointsOf(cityId: string): Map<string, StreetPoint[]> {
+    let map = this.streetPoints.get(cityId);
+    if (map) return map;
+    map = new Map();
+    const rows = this.db
+      .prepare(
+        `SELECT street, house_number, lat, lng FROM listings
+         WHERE city_id = ? AND street IS NOT NULL AND lat IS NOT NULL AND lng IS NOT NULL
+         ORDER BY last_seen_at DESC LIMIT 8000`,
+      )
+      .all(cityId) as Array<{ street: string; house_number: string | null; lat: number; lng: number }>;
+    for (const r of rows) {
+      const street = normalizeStreet(r.street);
+      if (!street) continue;
+      const list = map.get(street) ?? [];
+      list.push({ house: houseNumber(r.house_number), lat: r.lat, lng: r.lng });
+      map.set(street, list);
+    }
+    this.streetPoints.set(cityId, map);
+    return map;
+  }
 
   areaOf(l: Locatable): string | undefined {
     if (!l.cityId) return undefined;
@@ -124,7 +179,7 @@ export function streetArea(refs: StreetRef[] | undefined, house: number | undefi
  * The area part of the filters as a predicate, or undefined when no areas are selected. A city
  * with selected areas keeps only listings placed in them; other cities pass untouched.
  */
-export function areaFilter(db: Db, f: SearchFilters): ((l: Locatable) => boolean) | undefined {
+export function areaFilter(db: Db, f: SearchFilters, locator = new AreaLocator(db)): ((l: Locatable) => boolean) | undefined {
   const wanted = new Map<string, Set<string>>();
   for (const key of f.areas) {
     const k = parseAreaKey(key);
@@ -134,7 +189,6 @@ export function areaFilter(db: Db, f: SearchFilters): ((l: Locatable) => boolean
     wanted.set(k.cityId, set);
   }
   if (!wanted.size) return undefined;
-  const locator = new AreaLocator(db);
   return (l) => {
     const set = l.cityId ? wanted.get(l.cityId) : undefined;
     if (!set) return true;
