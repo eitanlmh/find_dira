@@ -45,6 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # GitHub's release API sometimes answers "release not found" for a moment: retry.
           if ! gh release view phone >/dev/null 2>&1; then
             gh release create phone --target "$GITHUB_SHA" --title "FindDira for Android (Termux)" --notes "Install Termux from F-Droid (https://f-droid.org/packages/com.termux/), open it and run:
 
@@ -52,4 +53,9 @@ jobs:
 
           Then, any time: open Termux and type \`finddira\`. This release is rebuilt on every push to the default branch; \`finddira update\` installs the newest build."
           fi
-          gh release upload phone dist/phone/find-dira-phone.tar.gz phone/install.sh --clobber
+          for attempt in 1 2 3 4; do
+            gh release upload phone dist/phone/find-dira-phone.tar.gz phone/install.sh --clobber && exit 0
+            echo "Upload attempt $attempt failed, trying again in 20 s"
+            sleep 20
+          done
+          exit 1
