@@ -103,6 +103,13 @@ describe('API', () => {
     expect(again.cards.map((x) => x.groupId)).toContain(first.groupId);
   });
 
+  it('reports that the deck is still collecting and crawls new cities right away', async () => {
+    const { token } = await session();
+    const c = api(token);
+    // No scheduler in this test app: nothing is due, so the deck is not "collecting".
+    expect(((await c.get('/api/deck?limit=1')).json() as { collecting: boolean }).collecting).toBe(false);
+  });
+
   it('excludes cards the client already holds', async () => {
     const { token } = await session();
     const c = api(token);

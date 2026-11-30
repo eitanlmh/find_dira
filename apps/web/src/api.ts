@@ -85,7 +85,7 @@ export const api = {
   updateMe: (patch: { name?: string; filters?: SearchFilters; onboarded?: boolean }) => request<Me>('PATCH', '/api/me', patch),
   stats: () => request<Stats>('GET', '/api/stats'),
   deck: (limit: number, exclude: string[]) =>
-    request<{ cards: DeckCard[]; remaining: number }>(
+    request<{ cards: DeckCard[]; remaining: number; collecting: boolean }>(
       'GET',
       `/api/deck?limit=${limit}${exclude.length ? `&exclude=${encodeURIComponent(exclude.join(','))}` : ''}`,
     ),

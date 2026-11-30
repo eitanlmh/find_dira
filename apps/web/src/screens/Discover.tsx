@@ -13,6 +13,7 @@ export function Discover() {
   const { t, toast, navigate, deckVersion } = useApp();
   const [cards, setCards] = useState<DeckCard[]>([]);
   const [remaining, setRemaining] = useState(0);
+  const [collecting, setCollecting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [fling, setFling] = useState<SwipeAction | null>(null);
   const [details, setDetails] = useState<DeckCard | null>(null);
@@ -35,6 +36,7 @@ export function Discover() {
           return [...base, ...res.cards.filter((c) => !known.has(c.groupId))];
         });
         setRemaining(res.remaining);
+        setCollecting(res.collecting);
       } catch {
         toast(t('error.offline'), 'error');
       } finally {
@@ -49,6 +51,13 @@ export function Discover() {
     setLoading(true);
     void load(true);
   }, [deckVersion, load]);
+
+  // First launch / new city: sources are still collecting, so check back by ourselves.
+  useEffect(() => {
+    if (loading || cards.length || !collecting) return;
+    const id = window.setTimeout(() => void load(true), 8000);
+    return () => window.clearTimeout(id);
+  }, [loading, cards.length, collecting, load]);
 
   // Keep the queue topped up.
   useEffect(() => {
@@ -136,6 +145,17 @@ export function Discover() {
               </div>
               <div className="skeleton-label">{t('deck.loading')}</div>
             </div>
+          </div>
+        ) : !cards.length && collecting ? (
+          <div className="empty" data-testid="collecting">
+            <div className="empty-art spin" aria-hidden="true">
+              🔎
+            </div>
+            <h2>{t('deck.collectingTitle')}</h2>
+            <p>{t('deck.collectingBody')}</p>
+            <button className="btn btn-ghost" onClick={() => navigate('sources')}>
+              {t('settings.sources')}
+            </button>
           </div>
         ) : !cards.length ? (
           <div className="empty" data-testid="empty-deck">

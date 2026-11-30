@@ -92,10 +92,36 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
 
   app.get('/api/me', async (req) => getMe(db, fresh(req)));
 
+  /** New cities or deal type: crawl them now instead of at the next scheduled run (blocked sources keep backing off). */
+  const crawlSoon = () => {
+    if (!scheduler) return;
+    const now = new Date().toISOString();
+    for (const [id, adapter] of crawler.adapters) {
+      const state = getSourceState(db, id);
+      if (adapter.passive || !state?.enabled || state.health === 'blocked' || crawler.isRunning(id)) continue;
+      updateSourceState(db, id, { nextRunAt: now });
+    }
+  };
+
+  /** Is a source collecting right now (or about to)? The empty deck then says so and refreshes. */
+  const collecting = () => {
+    const now = Date.now();
+    for (const [id, adapter] of crawler.adapters) {
+      if (adapter.passive) continue;
+      if (crawler.isRunning(id)) return true;
+      const state = getSourceState(db, id);
+      if (state?.enabled && state.nextRunAt && Date.parse(state.nextRunAt) <= now + 30_000 && state.health !== 'blocked') return true;
+    }
+    return false;
+  };
+
   app.patch('/api/me', async (req, reply) => {
     const body = parse(mePatchSchema, req.body, reply);
     if (!body) return;
+    const before = userFilters(fresh(req));
     updateUser(db, me(req).id, body);
+    const f = body.filters;
+    if (f && (f.dealType !== before.dealType || f.cityIds.some((c) => !before.cityIds.includes(c)))) crawlSoon();
     return getMe(db, fresh(req));
   });
 
@@ -120,7 +146,7 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
     const q = req.query as { limit?: string; exclude?: string };
     const limit = Math.min(50, Math.max(1, Number(q.limit) || 20));
     const exclude = q.exclude ? q.exclude.split(',').filter(Boolean).slice(0, 200) : [];
-    return buildDeck(db, fresh(req), { limit, exclude });
+    return { ...buildDeck(db, fresh(req), { limit, exclude }), collecting: collecting() };
   });
 
   app.post('/api/swipes', async (req, reply) => {

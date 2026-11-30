@@ -100,7 +100,10 @@ export function SwipeCard({ card, depth, fling, onSwiped, onOpen }: Props) {
         return;
       }
       if (images.length > 1) {
-        const next = e.clientX - rect.left > rect.width / 2;
+        // Photo order follows the reading direction: in Hebrew the bars run right-to-left,
+        // so tapping the left side shows the next photo (as in RTL story viewers).
+        const right = e.clientX - rect.left > rect.width / 2;
+        const next = document.documentElement.dir === 'rtl' ? !right : right;
         setPhoto((p) => (next ? Math.min(images.length - 1, p + 1) : Math.max(0, p - 1)));
       }
       return;
