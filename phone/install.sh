@@ -22,15 +22,22 @@ main() {
     echo "Node.js $(node -v) is ready."
   else
     echo "Installing Node.js. The first time this takes a few minutes."
-    yes | pkg upgrade -y
-    pkg install -y nodejs-lts
-    node -e "require('node:sqlite')"
+    yes | pkg upgrade -y || true
+    if ! pkg install -y nodejs-lts || ! node -e "require('node:sqlite')" >/dev/null 2>&1; then
+      echo >&2
+      echo "Couldn't install Node.js. Check the internet connection and run the same line again." >&2
+      echo "If it keeps failing, run  termux-change-repo  (pick any mirror) and try again." >&2
+      exit 1
+    fi
   fi
 
   echo "==> 2/3  FindDira"
   local tmp
   tmp="$(mktemp -d)"
-  curl -fL --progress-bar "$base/find-dira-phone.tar.gz" -o "$tmp/find-dira.tar.gz"
+  if ! curl -fL --progress-bar "$base/find-dira-phone.tar.gz" -o "$tmp/find-dira.tar.gz"; then
+    echo "Couldn't download FindDira. Check the internet connection and run the same line again." >&2
+    exit 1
+  fi
   mkdir -p "$app"
   rm -rf "$app/web"
   tar -xzf "$tmp/find-dira.tar.gz" -C "$app" --strip-components=1
