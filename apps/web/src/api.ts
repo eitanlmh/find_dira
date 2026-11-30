@@ -44,6 +44,11 @@ export function hasToken(): boolean {
   return !!memoryToken;
 }
 
+/** The session key, shown on the Sources page so the browser extension can send posts. */
+export function currentToken(): string | null {
+  return memoryToken;
+}
+
 let onUnauthorized: () => void = () => undefined;
 export function setUnauthorizedHandler(fn: () => void): void {
   onUnauthorized = fn;

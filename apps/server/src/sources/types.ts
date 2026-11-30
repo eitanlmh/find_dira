@@ -46,4 +46,6 @@ export interface SourceAdapter {
   maxDetailsPerRun?: number;
   /** Release per-run resources (connections) when a run ends. */
   endRun?(ctx: AdapterContext): Promise<void>;
+  /** Filled from outside (e.g. the browser extension), never crawled by the scheduler. */
+  passive?: boolean;
 }

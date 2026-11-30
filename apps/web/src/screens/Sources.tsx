@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import type { SourceInfo } from '@find-dira/shared';
-import { api } from '../api';
+import { api, currentToken } from '../api';
 import { formatNumber, relativeTime } from '../format';
 import { HEALTH_LABELS } from '../i18n';
 import { useApp } from '../state';
@@ -45,6 +45,46 @@ function Channels({ source, onSaved }: { source: SourceInfo; onSaved: (s: Source
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function CopyField({ label, value, secret = false }: { label: string; value: string; secret?: boolean }) {
+  const { t, toast } = useApp();
+  return (
+    <div className="copy-field">
+      <span className="muted small">{label}</span>
+      <code dir="ltr">{secret ? `${value.slice(0, 6)}…${value.slice(-4)}` : value}</code>
+      <button
+        className="btn btn-ghost small-btn"
+        onClick={() => navigator.clipboard?.writeText(value).then(() => toast(t('fb.copied')), () => toast(t('error.generic'), 'error'))}
+      >
+        {t('fb.copy')}
+      </button>
+    </div>
+  );
+}
+
+function FacebookSetup() {
+  const { t } = useApp();
+  const key = currentToken() ?? '';
+  return (
+    <div className="channels" data-testid="facebook-setup">
+      <ol className="steps">
+        <li>{t('fb.step1')}</li>
+        <li>
+          {t('fb.step2')}
+          <CopyField label={t('fb.address')} value={location.origin} />
+          <CopyField label={t('fb.key')} value={key} secret />
+        </li>
+        <li>
+          {t('fb.step3')}{' '}
+          <a href="https://www.facebook.com/groups/feed/" target="_blank" rel="noreferrer">
+            {t('fb.openFeed')} <ExternalLink size={13} />
+          </a>
+        </li>
+      </ol>
+      <div className="muted small">{t('fb.note')}</div>
     </div>
   );
 }
@@ -190,6 +230,8 @@ export function Sources() {
             )}
             {s.id === 'telegram' && <Channels source={s} onSaved={replace} />}
             {s.id === 'dorit' && <DoritConnect source={s} onChanged={replace} />}
+            {s.id === 'facebook' && <FacebookSetup />}
+            {!s.passive && (
             <button
               className="btn btn-ghost small-btn"
               disabled={!s.enabled || s.health === 'running'}
@@ -204,6 +246,7 @@ export function Sources() {
             >
               <Play size={14} /> {t('sources.run')}
             </button>
+            )}
           </section>
         ))
       )}

@@ -9,6 +9,7 @@ export const SOURCE_NAMES: Record<SourceId, string> = {
   homeless: 'Homeless',
   telegram: 'Telegram',
   dorit: 'Dorit',
+  facebook: 'Facebook',
   manual: 'Manual',
   demo: 'Demo',
 };

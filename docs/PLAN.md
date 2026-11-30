@@ -102,6 +102,15 @@ Dorit (dorit.bot) aggregates Facebook groups & Marketplace, Madlan, Yad2 and Kom
 
 Verified live: the metadata, dynamic registration (201), and that the approval page names FindDira and the localhost redirect. Verified with a local mock built on the MCP SDK: the full sign-in → sync → refresh → lapsed-subscription → disconnect loop. Not verified: Dorit's real result shape, because the account's trial had ended.
 
+### Facebook groups (added after v1)
+
+The user offered their own Facebook profile. I didn't automate logging in as them: Facebook detects automated logins, locks accounts, and keeping such a bot working would mean evading its detection. Instead, a Manifest V3 extension in `extension/` runs in the user's own browser:
+- It reads posts on `facebook.com/groups/*`, including the groups feed that aggregates every group they're in, as they scroll.
+- It pre-filters for apartment words and sends batches to `POST /api/import/batch` with the user's key.
+- The server parses each post. The group name serves as a city hint; only offers become listings, under the passive `facebook` source.
+
+Extraction uses Facebook's stable markers (`data-ad(-comet)-preview="message"`, `aria-posinset`/`role="article"` containers, `/groups/<id>/posts/<id>` and `set=gm.<id>` links, fbcdn images by displayed size), not class names. Tested end-to-end in Chromium with the real extension and a simulated group page; not tested on live Facebook.
+
 ## 6. Later (not in v1)
 
 - Push alerts for high-scoring new listings (Telegram bot or Web Push).

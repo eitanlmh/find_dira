@@ -78,6 +78,7 @@ export class Crawler {
     const adapter = this.adapters.get(source);
     const summary: RunSummary = { source, status: 'ok', found: 0, inserted: 0, updated: 0, details: 0 };
     if (!adapter) return { ...summary, status: 'skipped', message: 'unknown source' };
+    if (adapter.passive) return { ...summary, status: 'skipped', message: 'filled by the browser extension' };
     if (this.running.has(source)) return { ...summary, status: 'skipped', message: 'already running' };
     const state = getSourceState(this.db, source);
     const config = { ...(adapter.defaultConfig ?? {}), ...(state?.config ?? {}) };

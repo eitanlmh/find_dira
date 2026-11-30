@@ -1,6 +1,7 @@
 import type { SourceId } from '@find-dira/shared';
 import type { Config } from '../config';
 import { createDoritAdapter } from './dorit';
+import { facebookAdapter } from './facebook';
 import { homelessAdapter } from './homeless';
 import { komoAdapter } from './komo';
 import { madlanAdapter } from './madlan';
@@ -18,6 +19,7 @@ export function allAdapters(cfg: Pick<Config, 'doritMcpUrl'>): SourceAdapter[] {
     homelessAdapter,
     telegramAdapter,
     createDoritAdapter({ mcpUrl: cfg.doritMcpUrl }),
+    facebookAdapter,
   ];
 }
 

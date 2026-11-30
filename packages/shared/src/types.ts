@@ -1,6 +1,6 @@
 export type DealType = 'rent' | 'sale';
 
-export const SOURCE_IDS = ['yad2', 'madlan', 'onmap', 'komo', 'homeless', 'telegram', 'dorit', 'manual', 'demo'] as const;
+export const SOURCE_IDS = ['yad2', 'madlan', 'onmap', 'komo', 'homeless', 'telegram', 'dorit', 'facebook', 'manual', 'demo'] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
 export const PROPERTY_TYPES = [
@@ -179,6 +179,8 @@ export interface SourceInfo {
   name: string;
   homepage: string;
   experimental: boolean;
+  /** Filled from outside (the browser extension), not crawled on a schedule. */
+  passive?: boolean;
   enabled: boolean;
   health: SourceHealth;
   /** Human-readable explanation of the current health (e.g. "Captcha from Radware bot manager"). */

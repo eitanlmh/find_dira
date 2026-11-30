@@ -1,6 +1,6 @@
 # FindDira · פיינד דירה
 
-**Every Israeli apartment listing in one swipe deck.** FindDira collects rentals and sales from Yad2, OnMap, Komo, Telegram channels and, through your [Dorit](https://dorit.bot) account, Facebook groups, Marketplace and Madlan. It merges the same apartment posted on several sites into one card and lets you swipe: right to like, left to pass, up to super-like. It learns what you like from your swipes. If you're hunting with a partner or roommates, everyone swipes on their own phone, and when you all like the same place it's a match.
+**Every Israeli apartment listing in one swipe deck.** FindDira collects rentals and sales from Yad2, OnMap, Komo and Telegram channels. It also picks up posts from the Facebook groups you're in (through a small browser extension) and, with your [Dorit](https://dorit.bot) account, Facebook Marketplace and Madlan. It merges the same apartment posted on several sites into one card and lets you swipe: right to like, left to pass, up to super-like. It learns what you like from your swipes. If you're hunting with a partner or roommates, everyone swipes on their own phone, and when you all like the same place it's a match.
 
 ![FindDira: swiping, listing details, and a match](docs/screenshots/overview.jpg)
 
@@ -26,7 +26,8 @@ Checked live on 2026-11-29 from a cloud server:
 | **Komo** | HTML pages | ✅ works | Anonymous visitors only get the newest 20 per city (later pages require login), which is fine for a crawler running every 30 min. |
 | **Telegram** | Public channel previews (`t.me/s/<channel>`) | ✅ works | You add the channels on the Sources page (`name` or `name:city-id`). Only posts that look like offers are kept; "looking for an apartment" posts are skipped. |
 | **Dorit** (Facebook groups & Marketplace, Madlan, Yad2, Komo) | Dorit's public MCP server (`https://mcp.dorit.bot/mcp`) with your own Dorit account | ✅ built, sign-in verified up to WhatsApp approval | Needs a Dorit subscription. Click **Connect Dorit** on the Sources page, enter your WhatsApp number on Dorit's page and approve in WhatsApp. FindDira then syncs the newest listings for your cities every run (up to 2 pages of 25 per city) and fetches photos for new ones. See below. |
-| **Facebook groups / Marketplace, WhatsApp** | Share or paste into *Add a listing* | ✅ | Facebook forbids scraping and has no API, so you bring the posts in yourself (share target, paste, or the bookmarklet), or get them through Dorit. |
+| **Your Facebook groups** | The FindDira browser extension, in your own logged-in browser | ✅ tested on a simulated group page | Reads the posts in your groups feed as you scroll and sends only apartment-looking ones. No login or scrolling is automated. See below. |
+| **Facebook Marketplace, WhatsApp, anything else** | Share or paste into *Add a listing* | ✅ | Share target, paste, or the bookmarklet; Marketplace also comes through Dorit. |
 | **Madlan** | Search-page state | ⚠️ experimental | Cloudflare blocked the cloud server, so it's unverified. May work from a home connection. |
 | **Homeless** | Results table | ⚠️ experimental | Cloudflare challenge from the cloud server; unverified. |
 
@@ -56,6 +57,16 @@ With Docker:
 cp .env.example .env      # optional: APP_PASSWORD, TELEGRAM_CHANNELS, …
 docker compose up -d      # http://localhost:8787, data persisted in ./data
 ```
+
+### Facebook groups (browser extension)
+
+Facebook has no API for groups and detects automated logins, so FindDira never logs in as you. Instead, a small extension runs in your own Chrome (or Edge/Brave). It reads the group posts Facebook shows you while you scroll and sends the ones that look like apartments to your FindDira, where the parser keeps real offers. "Looking for an apartment" posts and chatter are dropped.
+
+1. In Chrome open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select the `extension` folder of this repository.
+2. In FindDira go to **Settings → Listing sources → Facebook groups** and copy the address and key into the extension (puzzle icon → FindDira → *Save & test*).
+3. Open [facebook.com/groups/feed](https://www.facebook.com/groups/feed/) (posts from all your groups) or any group, and scroll as usual. Use **Capture this page now** in the extension to expand "See more" texts and resend the page.
+
+The group's name helps place posts that don't mention a city ("דירות להשכרה בגבעתיים"), and the same text cross-posted to several groups becomes one card. Facebook's photo links expire after a while, so old Facebook cards can lose their photos. Facebook's terms don't allow automated collection, even though the extension only reads what you already see; using it is your call.
 
 ### Connecting Dorit
 
@@ -101,7 +112,7 @@ The cities crawled are the union of every user's filters. Sources that cap their
 ```bash
 npm run dev          # API with auto-restart on :8787 + Vite on :5173
 npm test             # Vitest: parser, adapters (fixtures), dedup, ranking, API
-npm run e2e          # Playwright: swipe flow, undo, partner match, import (phone viewport)
+npm run e2e          # Playwright: swipe flow, undo, partner match, import, and the browser extension on a simulated group page
 npm run typecheck
 npm run crawl -- --source onmap,komo,yad2 --city tel-aviv --deal rent   # one-off crawl, prints a summary
 ```
@@ -111,6 +122,7 @@ packages/shared   Types, Israeli city gazetteer (Yad2/CBS codes, Komo/OnMap/Madl
 apps/server       Fastify API, crawler + scheduler, source adapters, dedup, ranking (node:sqlite)
 apps/web          React + Vite PWA
 e2e               Playwright tests
+extension         Browser extension for Facebook groups (Manifest V3, no build step)
 docs/PLAN.md      Design notes and roadmap
 ```
 
@@ -134,7 +146,7 @@ About 15% of slots are exploration picks, so the deck doesn't collapse into a bu
 - Yad2's feed is capped at ~200 listings per query. Narrow filters (price, rooms) make those 200 the relevant ones.
 - Madlan and Homeless adapters are written against their public pages but couldn't be verified from the cloud (Cloudflare). Check their status on the **Sources** page.
 - OnMap links go to the city's search page, not the exact listing.
-- Facebook groups aren't crawled directly; connect Dorit or use share/paste instead.
+- Facebook groups come in only while you browse them with the extension. It relies on Facebook's markup (post message attributes, permalink formats) and may need updating when Facebook changes it.
 - The Dorit connection was verified up to the WhatsApp approval step, and end to end against a local mock, but not with a live subscription.
 
 Design notes and roadmap: [docs/PLAN.md](docs/PLAN.md).

@@ -20,9 +20,9 @@ export class Scheduler {
     if (this.cfg.crawlOnStart) {
       // Stagger the first runs so we don't hit every site in the same second.
       let delay = 5_000;
-      for (const id of this.crawler.adapters.keys()) {
+      for (const [id, adapter] of this.crawler.adapters) {
         const state = getSourceState(this.db, id);
-        if (!state?.enabled) continue;
+        if (!state?.enabled || adapter.passive) continue;
         updateSourceState(this.db, id, { nextRunAt: new Date(Date.now() + delay).toISOString() });
         delay += 20_000;
       }
@@ -47,7 +47,8 @@ export class Scheduler {
   private tick(): void {
     if (this.stopped) return;
     const now = Date.now();
-    for (const id of this.crawler.adapters.keys()) {
+    for (const [id, adapter] of this.crawler.adapters) {
+      if (adapter.passive) continue;
       const state = getSourceState(this.db, id);
       if (!state?.enabled || this.crawler.isRunning(id)) continue;
       if (state.nextRunAt && Date.parse(state.nextRunAt) > now) continue;

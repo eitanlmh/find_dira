@@ -188,11 +188,45 @@ describe('API', () => {
     const { token } = await session();
     const c = api(token);
     const sources = (await c.get('/api/sources')).json() as Array<{ id: string; experimental: boolean }>;
-    expect(sources.map((s) => s.id)).toEqual(['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram', 'dorit']);
+    expect(sources.map((s) => s.id)).toEqual(['onmap', 'komo', 'yad2', 'madlan', 'homeless', 'telegram', 'dorit', 'facebook']);
     expect(sources.find((s) => s.id === 'madlan')?.experimental).toBe(true);
     const tg = (await c.patch('/api/sources/telegram', { config: { channels: ['dirot_tlv:tel-aviv'] } })).json();
     expect(tg.config).toEqual({ channels: ['dirot_tlv:tel-aviv'] });
     expect((await c.post('/api/sources/nope/run')).statusCode).toBe(404);
+  });
+
+  it('takes Facebook group posts from the browser extension', async () => {
+    const { token } = await session();
+    const c = api(token);
+    await c.patch('/api/me', { filters: { ...rentTlv, cityIds: ['givatayim'] } });
+    const offer = 'להשכרה! דירת 3 חדרים ברחוב כצנלסון, 75 מ"ר, קומה 2 עם מעלית, מרפסת. 7,200 ₪ לחודש. ללא תיווך';
+    const res = await c.post('/api/import/batch', {
+      posts: [
+        {
+          id: '111/222',
+          text: offer,
+          url: 'https://www.facebook.com/groups/111/posts/222/',
+          images: ['https://scontent.ftlv5-1.fna.fbcdn.net/v/t39/1.jpg', 'https://evil.example/x.jpg'],
+          group: 'דירות להשכרה בגבעתיים',
+        },
+        { id: '111/223', text: 'מחפשת דירת 2 חדרים בגבעתיים עד 6000, מישהו?', group: 'דירות להשכרה בגבעתיים' },
+        { id: '111/224', text: 'מישהו מכיר הובלות טובות?', group: 'דירות להשכרה בגבעתיים' },
+        { id: '999/1', text: `${offer} `, url: 'https://evil.example/post', group: 'דירות בגבעתיים ורמת גן' },
+      ],
+    });
+    expect(res.json()).toEqual({ received: 4, listings: 2, inserted: 2 });
+
+    const deck = (await c.get('/api/deck?limit=50')).json() as { cards: DeckCard[] };
+    const card = deck.cards.find((x) => x.sources.some((s) => s.id === 'facebook:111/222'));
+    expect(card?.listing).toMatchObject({ cityId: 'givatayim', price: 7200, rooms: 3, isAgency: false });
+    expect(card?.listing.images).toEqual(['https://scontent.ftlv5-1.fna.fbcdn.net/v/t39/1.jpg']);
+    // The same text cross-posted in another group is one apartment.
+    expect(card?.sources.map((s) => s.id).sort()).toEqual(['facebook:111/222', 'facebook:999/1']);
+    expect(card?.sources.find((s) => s.id === 'facebook:999/1')?.url).toBe('');
+
+    const fb = ((await c.get('/api/sources')).json() as Array<{ id: string; health: string; passive: boolean }>).find((s) => s.id === 'facebook');
+    expect(fb).toMatchObject({ health: 'ok', passive: true });
+    expect((await app.inject({ method: 'POST', url: '/api/import/batch', payload: { posts: [] } })).statusCode).toBe(401);
   });
 
   it('serves demo illustrations publicly', async () => {

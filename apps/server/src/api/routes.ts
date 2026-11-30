@@ -1,16 +1,7 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
-import {
-  getCity,
-  parseListingText,
-  SOURCE_IDS,
-  type LikedItem,
-  type NormalizedListing,
-  type SourceId,
-  type SourceInfo,
-  type Stats,
-} from '@find-dira/shared';
+import { SOURCE_IDS, type LikedItem, type SourceId, type SourceInfo, type Stats } from '@find-dira/shared';
 import type { Config } from '../config';
 import type { Db } from '../db/database';
 import { countActive } from '../db/listings';
@@ -35,10 +26,12 @@ import {
 } from '../db/users';
 import type { Crawler } from '../pipeline/crawler';
 import { ingestListing } from '../pipeline/ingest';
+import { listingFromText } from '../pipeline/text-listing';
 import type { Scheduler } from '../pipeline/scheduler';
 import { buildDeck, cardForGroup } from '../ranking/deck';
 import { isConnected, type DoritAuthState } from '../sources/dorit/auth';
 import { registerDoritRoutes } from './dorit';
+import { registerExtensionRoutes } from './extension';
 import {
   householdCreateSchema,
   householdJoinSchema,
@@ -235,11 +228,12 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
       homepage: adapter.homepage,
       description: adapter.description,
       experimental: adapter.experimental,
+      passive: adapter.passive ?? false,
       enabled,
       health: !enabled ? 'disabled' : crawler.isRunning(id) ? 'running' : (state?.health ?? 'never'),
       message: state?.message,
       lastRunAt: state?.lastRunAt,
-      nextRunAt: enabled ? state?.nextRunAt : undefined,
+      nextRunAt: enabled && !adapter.passive ? state?.nextRunAt : undefined,
       lastFound: state?.lastFound,
       lastNew: state?.lastNew,
       activeListings: countActive(db, id),
@@ -257,6 +251,7 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
   };
 
   registerDoritRoutes(app, deps, () => sourceInfo('dorit'));
+  registerExtensionRoutes(app, deps, parse);
 
   app.get('/api/sources', async () =>
     [...crawler.adapters.keys()].map((id) => sourceInfo(id)).filter((s): s is SourceInfo => !!s),
@@ -296,39 +291,17 @@ export function registerRoutes(app: FastifyInstance, deps: ApiDeps): void {
     const url = body.url?.match(/^https?:\/\/\S+$/) ? body.url : text.match(/https?:\/\/\S+/)?.[0];
     const content = text.replace(/https?:\/\/\S+/g, '').trim();
     if (content.length < 10) return reply.code(400).send({ error: 'text_required' });
-    const parsed = parseListingText(content, { defaultDealType: filters.dealType });
-    const cityId = parsed.cityId ?? (filters.cityIds.length === 1 ? filters.cityIds[0] : undefined);
     const id = crypto.createHash('sha1').update(`${url ?? ''}|${content}`).digest('hex').slice(0, 16);
-    const extra: NonNullable<NormalizedListing['extra']> = {};
-    if (parsed.phone) extra.phone = parsed.phone;
-    if (parsed.vaadBayit) extra.vaadBayit = parsed.vaadBayit;
-    if (parsed.arnona) extra.arnona = parsed.arnona;
-    const listing: NormalizedListing = {
+    const { listing } = listingFromText({
       source: 'manual',
       sourceId: id,
-      url: url ?? '',
-      dealType: parsed.dealType ?? filters.dealType,
-      propertyType: parsed.propertyType,
-      title: parsed.title,
-      description: content,
-      price: parsed.price,
-      rooms: parsed.rooms,
-      sqm: parsed.sqm,
-      floor: parsed.floor,
-      totalFloors: parsed.totalFloors,
-      cityId,
-      city: parsed.city ?? getCity(cityId)?.he,
-      neighborhood: parsed.neighborhood,
-      street: parsed.street,
-      houseNumber: parsed.houseNumber,
-      amenities: parsed.amenities,
-      images: [],
-      entryDate: parsed.entryDate,
-      isAgency: parsed.isAgency,
-      extra,
-    };
+      text: content,
+      url,
+      defaultDealType: filters.dealType,
+      fallbackCityId: filters.cityIds.length === 1 ? filters.cityIds[0] : undefined,
+    });
     const r = ingestListing(db, listing);
     if (body.like) recordSwipe(db, user.id, r.groupId, r.id, 'like');
-    return { card: cardForGroup(db, user, r.groupId), parsed, duplicate: r.groupId !== r.id };
+    return { card: cardForGroup(db, user, r.groupId), duplicate: r.groupId !== r.id };
   });
 }

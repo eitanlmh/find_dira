@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "FindDira – Facebook groups",
+  "version": "0.1.0",
+  "description": "Sends apartment posts from the Facebook groups you browse to your own FindDira.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "FindDira" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/groups/*", "https://web.facebook.com/groups/*", "https://m.facebook.com/groups/*"],
+      "js": ["extract.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
