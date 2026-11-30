@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AMENITIES, getCity, LIKE_STATUSES, PROPERTY_TYPES, type SearchFilters } from '@find-dira/shared';
+import { AMENITIES, getCity, isKnownAreaKey, LIKE_STATUSES, PROPERTY_TYPES, type SearchFilters } from '@find-dira/shared';
 
 /** Accept null from clients that "clear" a field, store it as undefined. */
 const optNum = (schema: z.ZodNumber) =>
@@ -15,6 +15,7 @@ export const filtersSchema = z
       .max(20)
       .refine((ids) => ids.every((id) => getCity(id)), 'unknown city id'),
     neighborhoods: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
+    areas: z.array(z.string().refine(isKnownAreaKey, 'unknown area')).max(40).default([]),
     priceMin: optNum(z.number().int().min(0)),
     priceMax: optNum(z.number().int().min(0)),
     roomsMin: optNum(z.number().min(0).max(20)),

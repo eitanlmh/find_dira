@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   DEFAULT_FILTERS,
+  isKnownAreaKey,
   type LikeStatus,
   type Me,
   type SearchFilters,
@@ -80,6 +81,7 @@ export function userFilters(u: UserRow): SearchFilters {
     dealType: s.dealType === 'sale' ? 'sale' : 'rent',
     cityIds: arr<string>(s.cityIds, DEFAULT_FILTERS.cityIds),
     neighborhoods: arr<string>(s.neighborhoods, []),
+    areas: arr<string>(s.areas, []).filter((a) => typeof a === 'string' && isKnownAreaKey(a)),
     priceMin: n(s.priceMin),
     priceMax: n(s.priceMax),
     roomsMin: n(s.roomsMin),

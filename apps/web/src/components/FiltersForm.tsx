@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { AMENITIES, CITIES, foldText, type SearchFilters } from '@find-dira/shared';
+import { AMENITIES, areaKey, areaPresets, CITIES, cityAreas, foldText, getCity, type AreaPreset, type SearchFilters } from '@find-dira/shared';
 import { AMENITY_ICONS, AMENITY_LABELS } from '../i18n';
 import { useApp } from '../state';
 
@@ -28,7 +28,10 @@ export function FiltersForm({ value, onChange, compact = false }: { value: Searc
   }, [citySearch, value.cityIds]);
 
   const toggleCity = (id: string) =>
-    set({ cityIds: value.cityIds.includes(id) ? value.cityIds.filter((c) => c !== id) : [...value.cityIds, id] });
+    value.cityIds.includes(id)
+      ? // Dropping a city also drops the areas chosen inside it.
+        set({ cityIds: value.cityIds.filter((c) => c !== id), areas: value.areas.filter((a) => !a.startsWith(`${id}/`)) })
+      : set({ cityIds: [...value.cityIds, id] });
 
   const addHood = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' && e.key !== ',') return;
@@ -62,6 +65,12 @@ export function FiltersForm({ value, onChange, compact = false }: { value: Searc
           ))}
         </div>
       </div>
+
+      {value.cityIds
+        .filter((id) => cityAreas(id).length)
+        .map((id) => (
+          <AreaPicker key={id} cityId={id} areas={value.areas} onChange={(areas) => set({ areas })} />
+        ))}
 
       {!compact && (
         <div className="field">
@@ -167,6 +176,59 @@ export function FiltersForm({ value, onChange, compact = false }: { value: Searc
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Areas inside one city: "whole city", shortcuts like "all of the north", and each area. */
+function AreaPicker({ cityId, areas, onChange }: { cityId: string; areas: string[]; onChange: (areas: string[]) => void }) {
+  const { t, lang } = useApp();
+  const list = cityAreas(cityId);
+  const presets = areaPresets(cityId);
+  const city = getCity(cityId);
+  const name = (x: { he: string; en: string }) => (lang === 'he' ? x.he : x.en);
+  const prefix = `${cityId}/`;
+  const chosen = new Set(areas.filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length)));
+  // Keep the stored order stable (the area list's order), so Settings doesn't see a change that isn't one.
+  const setChosen = (ids: Set<string>) =>
+    onChange([...areas.filter((k) => !k.startsWith(prefix)), ...list.filter((a) => ids.has(a.id)).map((a) => areaKey(cityId, a.id))]);
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (!next.delete(id)) next.add(id);
+    setChosen(next);
+  };
+  const presetOn = (p: AreaPreset) => p.areas.every((id) => chosen.has(id));
+  const togglePreset = (p: AreaPreset) => {
+    const next = new Set(chosen);
+    const on = presetOn(p);
+    for (const id of p.areas) {
+      if (on) next.delete(id);
+      else next.add(id);
+    }
+    setChosen(next);
+  };
+
+  return (
+    <div className="field" data-testid={`areas-${cityId}`}>
+      <span>{t('filters.areasIn', { city: city ? name(city) : cityId })}</span>
+      <div className="chips">
+        <button className={`chip${chosen.size === 0 ? ' on' : ''}`} onClick={() => setChosen(new Set())}>
+          {t('filters.wholeCity')}
+        </button>
+        {presets.map((p) => (
+          <button key={p.id} className={`chip${presetOn(p) ? ' on' : ''}`} onClick={() => togglePreset(p)}>
+            {name(p)}
+          </button>
+        ))}
+      </div>
+      <div className="chips">
+        {list.map((a) => (
+          <button key={a.id} className={`chip${chosen.has(a.id) ? ' on' : ''}`} onClick={() => toggle(a.id)}>
+            {name(a)}
+          </button>
+        ))}
+      </div>
+      {chosen.size > 0 && <div className="muted small">{t('filters.areasHint', { city: city ? name(city) : cityId })}</div>}
     </div>
   );
 }

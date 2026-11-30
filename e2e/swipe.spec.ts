@@ -86,3 +86,26 @@ test('a pasted Facebook post is parsed and added to likes', async ({ page }) => 
   await expect(result).toContainText('נחלאות');
   await expect(result).toContainText('3 חד׳');
 });
+
+test('areas: only the north of Tel Aviv', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await onboard(page, 'איתן');
+  await page.getByTestId('tab-settings').click();
+  const areas = page.getByTestId('areas-tel-aviv');
+  await areas.getByRole('button', { name: 'כל הצפון' }).click();
+  await expect(areas.getByRole('button', { name: 'הצפון הישן' })).toHaveClass(/on/);
+  await expect(areas.getByRole('button', { name: 'כל העיר' })).not.toHaveClass(/on/);
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.getByTestId('tab-discover').click();
+
+  const north = /הצפון|בבלי|רמת אביב|אביבים|אפקה|צהלה|תל ברוך|הדר יוסף|נווה שרת|רמת החייל|נמל תל אביב|הגוש הגדול|כיכר המדינה|קרית שאול|גבעת עמל|שיכון דן|אזורי חן|נופי ים|תכנית ל|פארק צמרת|צמרות איילון|המשתלה/;
+  for (let i = 0; i < 4; i++) {
+    const card = page.getByTestId('top-card');
+    await expect(card.locator('.card-place')).toHaveText(north);
+    const group = await topGroup(page);
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => topGroup(page)).not.toBe(group);
+  }
+  expect(errors).toEqual([]);
+});

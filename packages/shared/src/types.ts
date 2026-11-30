@@ -127,6 +127,11 @@ export interface SearchFilters {
   cityIds: string[];
   /** Free-text neighborhood names; a listing matches if its neighborhood contains any of them. */
   neighborhoods: string[];
+  /**
+   * Areas inside cities, as "city/area" (see areas.ts). A city with areas selected only shows
+   * listings in those areas; the other cities are shown in full.
+   */
+  areas: string[];
   priceMin?: number;
   priceMax?: number;
   roomsMin?: number;
@@ -147,6 +152,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   dealType: 'rent',
   cityIds: ['tel-aviv'],
   neighborhoods: [],
+  areas: [],
   priceMax: 9000,
   roomsMin: 2,
   mustHave: [],

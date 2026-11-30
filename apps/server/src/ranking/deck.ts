@@ -13,6 +13,7 @@ import { bind, type Db } from '../db/database';
 import { getPriceHistory, rowToListing, type ListingRow } from '../db/listings';
 import { userFilters, userSwipes, type UserRow } from '../db/users';
 import { areaMedianPpsqm, isPpsqmComparable } from './area-stats';
+import { areaFilter } from './areas';
 import { extractFeatures, trainModel, type Example, type PreferenceModel } from './model';
 
 const HOUR = 3_600_000;
@@ -291,11 +292,12 @@ export function buildDeck(db: Db, user: UserRow, opts: DeckOptions = {}): { card
   const groups = candidateGroups(db, user, filters, opts.exclude ?? []);
   const ids = [...groups.values()].flat().map((r) => r.id);
   const history = getPriceHistory(db, ids);
+  const inAreas = areaFilter(db, filters);
   const scored: Array<{ groupId: string; listing: Listing; sources: ListingSourceRef[]; s: Scored }> = [];
   for (const [groupId, rows] of groups) {
     const { listing, sources } = mergeGroup(rows);
     listing.priceHistory = history.get(listing.id) ?? [];
-    if (!passesGroupFilters(listing, filters)) continue;
+    if (!passesGroupFilters(listing, filters) || (inAreas && !inAreas(listing))) continue;
     scored.push({ groupId, listing, sources, s: scoreListing(db, listing, sources, filters, model) });
   }
   scored.sort((a, b) => b.s.score - a.s.score);

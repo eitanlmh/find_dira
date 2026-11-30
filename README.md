@@ -7,6 +7,7 @@
 ## Features
 
 - **One deck, all sources.** Duplicates across sites (and re-posts on the same site) are merged into one card that links to every source and shows each source's price.
+- **Areas, not just cities.** Narrow Tel Aviv down to the north (north of the Yarkon, Old North, New North and Bavli), the center, east, south or Jaffa, while the other cities you picked stay whole. Neighborhood names from every source are mapped to areas; listings without one are placed from nearby listings on the map or on the same street.
 - **Swipe like you mean it.** Drag or flick cards, tap the photo to flip through the gallery, undo a swipe, and use the keyboard on desktop (← → ↑, Backspace, Enter).
 - **Learns your taste.** A small per-user model retrains on every swipe. Cards explain themselves ("you like balconies", "18% below area price", "price dropped 5%").
 - **Price sense.** Price per m² against comparable listings in the same neighborhood or city, price-drop tracking, and a no-broker flag.
