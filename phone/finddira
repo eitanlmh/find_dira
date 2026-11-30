@@ -15,7 +15,7 @@ PORT="${PORT:-$(env_value PORT)}"
 PORT="${PORT:-8787}"
 URL="http://localhost:$PORT"
 
-running() { curl -fs --max-time 2 "$URL/api/health" >/dev/null 2>&1; }
+running() { curl -fs --noproxy "*" --max-time 2 "$URL/api/health" >/dev/null 2>&1; }  # local check: never via a proxy
 open_app() {
   command -v termux-open-url >/dev/null 2>&1 && termux-open-url "$URL" >/dev/null 2>&1
   echo "FindDira is open at $URL"
