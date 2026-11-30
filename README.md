@@ -80,6 +80,21 @@ The tokens stay on your FindDira server (they're never sent to the browser) and 
 
 Only Dorit's tool *inputs* are documented, so the listing parser reads its results tolerantly. If a field is missing after you connect, the raw results are easy to inspect: `npm run crawl -- --source dorit --city tel-aviv`.
 
+### Android, without a computer
+
+FindDira can run on the phone itself, inside [Termux](https://termux.dev):
+
+1. Install **Termux from [F-Droid](https://f-droid.org/packages/com.termux/)** (the Play Store build is a separate, experimental app).
+2. Open Termux, paste this line and press Enter. The first time takes a few minutes while it installs Node.js:
+   ```bash
+   curl -fsSL https://github.com/eitanlmh/find_dira/releases/download/phone/install.sh | bash
+   ```
+3. Chrome opens FindDira at `http://localhost:8787`. Next time, open Termux and type `finddira`. Other commands: `finddira stop`, `finddira update`.
+
+Listings are collected only while Termux runs, so set Termux's battery usage to *Unrestricted* in Android's settings. The app and its data live in `~/find-dira` (settings in `~/find-dira/.env`). By default only the phone itself can open it; `HOST=0.0.0.0` in that file lets a partner on the same Wi-Fi in (set `APP_PASSWORD` too).
+
+The phone build is `find-dira.mjs`, the whole server bundled into one file that needs only Node.js 22.13+, plus the built app (`npm run build:phone`). CI publishes it to the [`phone` release](https://github.com/eitanlmh/find_dira/releases/tag/phone) after the tests pass, including the browser tests run against the bundle.
+
 ### On your phone
 
 1. When it starts, FindDira prints the address for your phone: `On your phone (same Wi-Fi): http://192.168.…:8787`. Open it on your phone, then **Add to Home Screen**. If the phone can't reach it, allow Node.js through the computer's firewall for private networks.

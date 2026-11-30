@@ -11,7 +11,7 @@ const VIRTUAL_IF = /^(docker|br-|bridge|veth|virbr|vboxnet|vmnet|vEthernet|utun|
  */
 export function lanUrls(
   port: number,
-  interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]> = os.networkInterfaces(),
+  interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]> = safeInterfaces(),
   inDocker = fs.existsSync('/.dockerenv'),
 ): string[] {
   if (inDocker) return [];
@@ -25,4 +25,13 @@ export function lanUrls(
   // Home routers almost always hand out 192.168.x.x.
   const rank = (u: string) => (u.includes('//192.168.') ? 0 : 1);
   return urls.sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+}
+
+/** Android (Termux) can refuse to list network interfaces; that must not stop the server. */
+function safeInterfaces(): NodeJS.Dict<os.NetworkInterfaceInfo[]> {
+  try {
+    return os.networkInterfaces();
+  } catch {
+    return {};
+  }
 }

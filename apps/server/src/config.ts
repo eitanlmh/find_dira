@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 import type { SourceId } from '@find-dira/shared';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, '../../..');
+// The phone build is a single find-dira.mjs with the web app in web/ beside it (scripts/build-phone.mjs);
+// there, data/ and .env live beside the bundle too.
+const bundled = fs.existsSync(path.join(here, 'web', 'index.html'));
+const repoRoot = bundled ? here : path.resolve(here, '../../..');
 
 /** Loads <repo>/.env when it exists; variables already set in the shell win. */
 export function loadDotEnv(file = path.join(repoRoot, '.env')): void {
@@ -68,7 +71,7 @@ export function loadConfig(overrides: Partial<Config> = {}): Config {
     host: process.env.HOST ?? '0.0.0.0',
     dataDir,
     dbPath: process.env.DB_PATH ?? path.join(dataDir, 'find-dira.db'),
-    webDist: path.resolve(process.env.WEB_DIST ?? path.join(repoRoot, 'apps/web/dist')),
+    webDist: path.resolve(process.env.WEB_DIST ?? (bundled ? path.join(here, 'web') : path.join(repoRoot, 'apps/web/dist'))),
     appPassword: process.env.APP_PASSWORD || undefined,
     userAgent:
       process.env.USER_AGENT ?? 'FindDira/0.1 (personal apartment search; +https://github.com/eitanlmh/find_dira)',

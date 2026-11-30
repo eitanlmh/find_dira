@@ -13,7 +13,8 @@ export default defineConfig({
   },
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'], locale: 'he-IL' } }],
   webServer: {
-    command: 'npm run build && npm start',
+    // E2E_SERVER runs the suite against another build, e.g. the phone bundle (see the CI phone job).
+    command: process.env.E2E_SERVER ?? 'npm run build && npm start',
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,

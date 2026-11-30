@@ -1,0 +1,66 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# FindDira for Termux on Android.
+#
+#   finddira           start FindDira and open it in the browser
+#   finddira stop      stop it
+#   finddira restart   stop and start again
+#   finddira status    is it running?
+#   finddira update    install the latest version (your likes and settings are kept)
+set -u
+APP="$HOME/find-dira"
+INSTALLER="${FIND_DIRA_BASE:-https://github.com/eitanlmh/find_dira/releases/download/phone}/install.sh"
+
+env_value() { [ -f "$APP/.env" ] && sed -n "s/^$1=//p" "$APP/.env" | tail -n 1; }
+PORT="${PORT:-$(env_value PORT)}"
+PORT="${PORT:-8787}"
+URL="http://localhost:$PORT"
+
+running() { curl -fs --max-time 2 "$URL/api/health" >/dev/null 2>&1; }
+open_app() {
+  command -v termux-open-url >/dev/null 2>&1 && termux-open-url "$URL" >/dev/null 2>&1
+  echo "FindDira is open at $URL"
+}
+stop() { pkill -f 'node .*find-dira\.mjs' >/dev/null 2>&1; }
+
+case "${1:-start}" in
+  start) ;;
+  stop)
+    if stop; then echo "FindDira stopped."; else echo "FindDira wasn't running."; fi
+    exit 0 ;;
+  restart)
+    stop && sleep 2 ;;
+  status)
+    if running; then echo "FindDira is running: $URL"; else echo "FindDira isn't running. Start it with: finddira"; fi
+    exit 0 ;;
+  update)
+    tmp="$(mktemp)"
+    curl -fsSL "$INSTALLER" -o "$tmp" && exec bash "$tmp"
+    echo "Couldn't download the update. Check the internet connection and try again." >&2
+    exit 1 ;;
+  *)
+    echo "Usage: finddira [start|stop|restart|status|update]" >&2
+    exit 1 ;;
+esac
+
+if running; then
+  echo "FindDira is already running."
+  open_app
+  exit 0
+fi
+cd "$APP" 2>/dev/null || { echo "FindDira isn't installed here. Run the installer again." >&2; exit 1; }
+
+# Only this phone can open it, unless .env sets HOST (HOST=0.0.0.0 lets others on the same Wi-Fi in).
+[ -z "${HOST:-}" ] && [ -z "$(env_value HOST)" ] && export HOST=127.0.0.1
+[ -z "${LOG_LEVEL:-}" ] && [ -z "$(env_value LOG_LEVEL)" ] && export LOG_LEVEL=warn
+export PORT
+
+# Keep collecting listings while the screen is off.
+command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock >/dev/null 2>&1
+trap 'command -v termux-wake-unlock >/dev/null 2>&1 && termux-wake-unlock >/dev/null 2>&1' EXIT
+
+# Open the browser as soon as the server answers.
+( for _ in $(seq 1 120); do if running; then open_app; exit 0; fi; sleep 1; done ) &
+
+echo "Starting $(cat VERSION 2>/dev/null || echo FindDira)…"
+echo "Leave Termux running in the background. To stop: Ctrl+C here, or 'finddira stop'."
+node --disable-warning=ExperimentalWarning find-dira.mjs
