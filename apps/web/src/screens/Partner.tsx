@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy, LogOut, Share2, Users } from 'lucide-react';
 import type { LikedItem } from '@find-dira/shared';
 import { api, ApiError } from '../api';
+import { copyText } from '../clipboard';
 import { DetailsSheet } from '../components/DetailsSheet';
 import { useApp } from '../state';
 import { LikedRow } from './Likes';
@@ -33,11 +34,11 @@ export function Partner() {
     try {
       if (navigator.share) await navigator.share({ title: 'FindDira', text, url });
       else {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
+        await copyText(`${text}\n${url}`);
         toast(t('partner.copied'));
       }
-    } catch {
-      /* user cancelled */
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') toast(t('error.generic'), 'error'); // AbortError = share sheet closed
     }
   };
 
@@ -100,7 +101,7 @@ export function Partner() {
           <div className="code-actions">
             <button
               className="icon-btn"
-              onClick={() => navigator.clipboard?.writeText(household.code).then(() => toast(t('partner.copied')))}
+              onClick={() => copyText(household.code).then(() => toast(t('partner.copied')), () => toast(t('error.generic'), 'error'))}
               aria-label="copy"
             >
               <Copy size={18} />

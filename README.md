@@ -49,7 +49,7 @@ npm run build
 npm start                 # http://localhost:8787
 ```
 
-To try it without waiting for a crawl, start it with demo data: `SEED_DEMO=1 npm start`.
+The first cards arrive within a minute or two while the sources are crawled. To try it without waiting, start it with demo data: `SEED_DEMO=1 npm start`. Settings (see [Configuration](#configuration)) go in a `.env` file next to `package.json`; copy [`.env.example`](.env.example) to start.
 
 With Docker:
 
@@ -82,13 +82,13 @@ Only Dorit's tool *inputs* are documented, so the listing parser reads its resul
 
 ### On your phone
 
-1. Open `http://<your-computer's-LAN-IP>:8787` on your phone (same Wi-Fi), then **Add to Home Screen**.
-2. On Android, the installed app appears in the share sheet: share a Facebook or WhatsApp post to **FindDira** and it's parsed and added to your likes. On iPhone, copy the post and paste it in **Add a listing**.
+1. When it starts, FindDira prints the address for your phone: `On your phone (same Wi-Fi): http://192.168.…:8787`. Open it on your phone, then **Add to Home Screen**. If the phone can't reach it, allow Node.js through the computer's firewall for private networks.
+2. To share a Facebook or WhatsApp post straight to **FindDira** from Android's share sheet, the app must be installed over HTTPS (Android won't install apps from plain-HTTP addresses), e.g. through Tailscale or Cloudflare Tunnel. Otherwise, and on iPhone, copy the post and paste it in **Add a listing**.
 3. For access away from home, use a tunnel (Tailscale, Cloudflare Tunnel, …) and **set `APP_PASSWORD`**.
 
 ## Configuration
 
-Everything is an environment variable (see [`.env.example`](.env.example)):
+Everything is an environment variable, set in your shell or in a `.env` file at the repo root (see [`.env.example`](.env.example)); the shell wins:
 
 | Variable | Default | |
 |---|---|---|

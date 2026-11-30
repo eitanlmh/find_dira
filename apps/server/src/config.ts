@@ -1,9 +1,15 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SourceId } from '@find-dira/shared';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../../..');
+
+/** Loads <repo>/.env when it exists; variables already set in the shell win. */
+export function loadDotEnv(file = path.join(repoRoot, '.env')): void {
+  if (fs.existsSync(file)) process.loadEnvFile(file);
+}
 
 function num(name: string, fallback: number): number {
   const v = process.env[name];

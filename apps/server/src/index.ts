@@ -1,13 +1,15 @@
 import { buildApp } from './app';
-import { loadConfig } from './config';
+import { loadConfig, loadDotEnv } from './config';
 import { openDb } from './db/database';
 import { ensureSourceState, getSourceState, updateSourceState } from './db/sources';
 import { seedDemo } from './demo/seed';
 import { HttpClient } from './http/client';
+import { lanUrls } from './lan';
 import { Crawler } from './pipeline/crawler';
 import { Scheduler } from './pipeline/scheduler';
 import { allAdapters, createAdapterMap } from './sources';
 
+loadDotEnv();
 const cfg = loadConfig();
 const db = openDb(cfg.dbPath);
 const adapters = createAdapterMap(allAdapters(cfg));
@@ -41,6 +43,10 @@ const app = await buildApp({ db, cfg, crawler, scheduler, logger: { level: cfg.l
 await app.listen({ port: cfg.port, host: cfg.host });
 if (cfg.schedulerEnabled) scheduler.start();
 log(`FindDira listening on http://${cfg.host === '0.0.0.0' ? 'localhost' : cfg.host}:${cfg.port} (db: ${cfg.dbPath})`);
+if (cfg.host === '0.0.0.0') {
+  const urls = lanUrls(cfg.port);
+  if (urls.length) log(`On your phone (same Wi-Fi): ${urls.join('  or  ')}`);
+}
 
 const shutdown = async (signal: string) => {
   log(`${signal}: shutting down`);

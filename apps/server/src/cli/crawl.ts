@@ -7,7 +7,7 @@
  */
 import { parseArgs } from 'node:util';
 import { getCity, SOURCE_IDS, type DealType, type SourceId } from '@find-dira/shared';
-import { loadConfig } from '../config';
+import { loadConfig, loadDotEnv } from '../config';
 import { openDb } from '../db/database';
 import { ensureSourceState, getSourceState, updateSourceState } from '../db/sources';
 import { HttpClient } from '../http/client';
@@ -27,6 +27,7 @@ const { values } = parseArgs({
   },
 });
 
+loadDotEnv();
 const cfg = loadConfig({
   ...(values.db ? { dbPath: values.db } : {}),
   ...(values.pages ? { maxPagesPerRun: Number(values.pages) } : {}),

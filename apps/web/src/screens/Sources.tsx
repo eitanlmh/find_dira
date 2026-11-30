@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import type { SourceInfo } from '@find-dira/shared';
 import { api, currentToken } from '../api';
+import { copyText } from '../clipboard';
 import { formatNumber, relativeTime } from '../format';
 import { HEALTH_LABELS } from '../i18n';
 import { useApp } from '../state';
@@ -57,7 +58,7 @@ function CopyField({ label, value, secret = false }: { label: string; value: str
       <code dir="ltr">{secret ? `${value.slice(0, 6)}…${value.slice(-4)}` : value}</code>
       <button
         className="btn btn-ghost small-btn"
-        onClick={() => navigator.clipboard?.writeText(value).then(() => toast(t('fb.copied')), () => toast(t('error.generic'), 'error'))}
+        onClick={() => copyText(value).then(() => toast(t('fb.copied')), () => toast(t('error.generic'), 'error'))}
       >
         {t('fb.copy')}
       </button>
